@@ -89,6 +89,9 @@ button{font-family:inherit;border:none;cursor:pointer}
 .mode h3{font-size:2rem;font-weight:900;font-style:italic;margin:10px 0 4px;text-transform:uppercase}
 .mode p{color:#c8c8d8;font-size:.92rem;max-width:70%}
 .mode .cta{display:inline-block;margin-top:12px;background:var(--yellow);color:#111;font-weight:900;padding:9px 16px;border-radius:10px;font-size:.9rem}
+.mode.tutup{cursor:not-allowed;filter:grayscale(1);opacity:.6}
+.mode.tutup:hover{transform:none;box-shadow:none;border-color:var(--line)}
+.mode .label-close{position:absolute;top:14px;left:14px;z-index:3;background:var(--red);color:#fff;font-weight:900;font-size:.75rem;padding:5px 12px;border-radius:8px;letter-spacing:1px}
 
 /* TOMBOL */
 .btn{display:inline-block;padding:11px 20px;border-radius:12px;background:linear-gradient(90deg,var(--orange),var(--yellow));color:#111;font-weight:900;font-size:.95rem;cursor:pointer;transition:.2s}
@@ -130,6 +133,10 @@ input:focus,select:focus{border-color:var(--orange)}
 .msg:empty{display:none}
 .kode-wrap{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .kode{font-family:monospace;font-weight:900;letter-spacing:2px;padding:8px 12px;border:1px dashed var(--yellow);border-radius:10px;color:var(--yellow)}
+.mode-toggle{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mt-btn{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--text);font-weight:800}
+.mt-btn .st-open{color:var(--green)}
+.mt-btn .st-close{color:var(--red)}
 
 /* MODAL & TOAST */
 .overlay{position:fixed;inset:0;background:rgba(5,5,10,.75);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
@@ -175,6 +182,8 @@ input:focus,select:focus{border-color:var(--orange)}
 .room-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0}
 .salin-btn{padding:5px 12px;font-size:.78rem;font-weight:900;border-radius:8px;background:var(--green);color:#06140c;white-space:nowrap}
 .salin-btn.sudah{background:var(--panel2);color:var(--green);border:1px solid var(--green)}
+.room-info{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:.88rem;line-height:1.7}
+.room-info b{color:var(--yellow);font-variant-numeric:tabular-nums}
 .hitung-kecil{font-size:1rem;font-weight:900;color:var(--orange);font-variant-numeric:tabular-nums}
 
 /* LABEL WIN / ELIMINASI */
@@ -199,9 +208,6 @@ input:focus,select:focus{border-color:var(--orange)}
 .jcard small{display:block;color:var(--muted);font-size:.78rem;font-weight:900;text-transform:uppercase;letter-spacing:.8px}
 .jcard b{display:block;font-size:1.25rem;font-weight:900;margin:8px 0 4px;word-break:break-word}
 .jcard span{color:var(--muted);font-size:.88rem}
-.jcard.j1{border-color:var(--yellow)}
-.jcard.j1::before{background:var(--yellow)}
-.jcard.j1 b{color:var(--yellow)}
 .jcard.j2::before{background:#c0c0cc}
 .jcard.j3{border-color:var(--orange)}
 .jcard.j3::before{background:var(--orange)}
@@ -309,7 +315,7 @@ footer{text-align:center;padding:30px 20px 10px;color:var(--muted);font-size:.8r
 
       <section class="section">
         <div class="section-head"><h2>Pilih <span>Mode</span></h2></div>
-        <div class="mode-grid">
+        <div class="mode-grid" id="modeGrid">
           <div class="mode mode-1" data-mode="1vs1">
             <div class="bg"></div>
             <img class="figur" src="img/karakter.png" alt="" onerror="this.remove()">
@@ -585,6 +591,7 @@ const CONFIG = {
 
 // Jumlah pemain per tim sesuai mode
 const JUMLAH = { '1vs1': 1, '2vs2': 2, '3vs3': 3, '4vs4': 4 };
+const LABEL_MODE = { '1vs1': '1 VS 1', '2vs2': '2 VS 2', '3vs3': '3 VS 3', '4vs4': '4 VS 4' };
 
 // Jumlah tim sesuai format yang dipilih admin (4, 6, atau 8)
 const maxTim = () => db.format;
@@ -629,13 +636,11 @@ async function cekPass(s) {
 }
 
 // ===== SALIN KE CLIPBOARD =====
-// Tombol salin kecil di samping ID Room dan Password. Sekali tekan langsung tersalin.
 async function salinTeks(teks, btn) {
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(teks);
     } else {
-      // Cadangan untuk browser yang membatasi clipboard
       const area = document.createElement('textarea');
       area.value = teks;
       area.style.position = 'fixed';
@@ -714,7 +719,7 @@ if (typeof supabase === 'undefined') tampilError('Library Supabase gagal dimuat.
 const sb = (typeof supabase !== 'undefined') ? supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY) : null;
 
 // ===== STATE =====
-let db = { tim: [], bracket: [], mulai: '', mvp: '', format: 8, passHash: '', kodeCash: [] };
+let db = { tim: [], bracket: [], mulai: '', mvp: '', format: 8, passHash: '', kodeCash: [], modeTutup: [] };
 let mode = '1vs1', taruhan = CONFIG.BETS[0], halamanAktif = 'home';
 let adminOk = sessionStorage.getItem('ff_admin') === '1';
 let menungguBayar = null; // id tim QRIS yang belum dikonfirmasi
@@ -739,6 +744,7 @@ async function muatData() {
   db.format = [4, 6, 8].includes(f) ? f : 8;
   db.passHash = get('pass_admin');
   try { db.kodeCash = JSON.parse(get('kode_cash') || '[]'); } catch (e) { db.kodeCash = []; }
+  try { db.modeTutup = JSON.parse(get('mode_tutup') || '[]'); } catch (e) { db.modeTutup = []; }
 }
 
 function mulaiRealtime() {
@@ -757,11 +763,31 @@ async function muatUlang() {
 function render() {
   cekMenungguBayar();
   updateBeranda();
+  renderMode();
   renderJadwal();
   if (halamanAktif === 'tunggu') renderTunggu();
   if (halamanAktif === 'bracket') renderBracket();
   if (halamanAktif === 'admin') renderAdmin();
   if (halamanAktif === 'daftar') renderStatusBayar();
+}
+
+// Tampilkan label CLOSE pada mode yang ditutup admin
+function renderMode() {
+  document.querySelectorAll('.mode[data-mode]').forEach(el => {
+    const m = el.dataset.mode;
+    const tutup = db.modeTutup.includes(m);
+    el.classList.toggle('tutup', tutup);
+    let label = el.querySelector('.label-close');
+    if (tutup && !label) {
+      label = document.createElement('span');
+      label.className = 'label-close';
+      el.appendChild(label);
+    }
+    if (label) label.textContent = tutup ? `${LABEL_MODE[m]} CLOSE` : '';
+    if (!tutup && label) label.remove();
+    const cta = el.querySelector('.cta');
+    if (cta) cta.textContent = tutup ? 'Pendaftaran Ditutup' : 'Daftar Sekarang →';
+  });
 }
 
 // Pindahkan pemain QRIS ke Ruang Tunggu begitu pembayarannya dikonfirmasi admin
@@ -852,7 +878,12 @@ document.addEventListener('click', e => {
   const link = e.target.closest('[data-go]');
   if (link) { e.preventDefault(); return tampil(link.dataset.go); }
   const kartu = e.target.closest('.mode[data-mode]');
-  if (kartu) bukaDaftar(kartu.dataset.mode);
+  if (kartu) {
+    if (db.modeTutup.includes(kartu.dataset.mode)) {
+      return toast(`${LABEL_MODE[kartu.dataset.mode]} sedang CLOSE. Pendaftaran ditutup admin.`, 'err');
+    }
+    bukaDaftar(kartu.dataset.mode);
+  }
 });
 
 // ===== PENDAFTARAN =====
@@ -952,6 +983,7 @@ $('formDaftar').addEventListener('submit', async e => {
   btn.disabled = true;
   try {
     await muatData();
+    if (db.modeTutup.includes(mode)) { setFormMsg(`${LABEL_MODE[mode]} sedang CLOSE.`); return; }
     if (pendaftaranPenuh()) { setFormMsg('Pendaftaran sudah penuh.'); return; }
 
     const d = dataForm();
@@ -1072,6 +1104,8 @@ async function setPemenang(id, teamId) {
   if (error) throw error;
 }
 
+// Simpan jadwal, durasi, ID Room, dan Password Room. Data disimpan di database
+// sehingga langsung terlihat di semua perangkat (sesuai jadwal laga).
 async function simpanMatch(id, isi) {
   const { error } = await sb.from('bracket').update(isi).eq('id', id);
   if (error) throw error;
@@ -1096,7 +1130,7 @@ async function resetSemua() {
   if (a.error) throw a.error;
   const t = await sb.from('tim').delete().neq('id', '').select();
   if (t.error) throw t.error;
-  const p = await sb.from('pengaturan').delete().in('kunci', ['mulai', 'mvp', 'kode_cash']).select();
+  const p = await sb.from('pengaturan').delete().in('kunci', ['mulai', 'mvp', 'kode_cash', 'mode_tutup']).select();
   if (p.error) throw p.error;
   localStorage.removeItem('ff_tim_saya');
 }
@@ -1112,24 +1146,27 @@ function slotTim(id, menangId) {
   return `<div class="slot${menang ? ' menang' : ''}${kalah ? ' kalah' : ''}">${label}${menang ? '✔' : ''}</div>`;
 }
 
+// ID Room & Password tampil di kartu laga begitu admin mengisinya (di semua perangkat).
+// Saat laga OPEN ROOM, bagian ini juga menampilkan sisa waktu join.
 function kartuMatch(m) {
   const st = statusMatch(m);
   let info = '';
-  if (st.kode === 'open') {
-    const idRoom = m.room_id || '';
-    const passRoom = m.room_pass || '';
-    info = `<div class="room-box">🔓 <b>OPEN ROOM</b>
+  const idRoom = m.room_id || '';
+  const passRoom = m.room_pass || '';
+  if (idRoom || passRoom) {
+    info += `<div class="room-box">${st.kode === 'open' ? '🔓 <b>OPEN ROOM</b>' : '🔒 <b>Room sudah disiapkan</b>'}
       <div class="room-row">
-        <span>ID Room: <b>${idRoom ? esc(idRoom) : 'belum diisi admin'}</b></span>
+        <span>ID Room: <b>${idRoom ? esc(idRoom) : 'belum diisi'}</b></span>
         ${idRoom ? tombolSalin(idRoom) : ''}
       </div>
       <div class="room-row">
-        <span>Password: <b>${passRoom ? esc(passRoom) : 'belum diisi admin'}</b></span>
+        <span>Password: <b>${passRoom ? esc(passRoom) : 'belum diisi'}</b></span>
         ${passRoom ? tombolSalin(passRoom) : ''}
       </div>
-      <div>Sisa waktu join: <b>${fmtSisa(st.sisa)}</b></div></div>`;
-  } else if (st.kode === 'tunggu') {
-    info = `<div class="waktu">Mulai dalam <span class="hitung-kecil">${fmtSisa(st.sisa)}</span></div>`;
+      ${st.kode === 'open' ? `<div>Sisa waktu join: <b>${fmtSisa(st.sisa)}</b></div>` : ''}</div>`;
+  }
+  if (st.kode === 'tunggu') {
+    info += `<div class="waktu">Mulai dalam <span class="hitung-kecil">${fmtSisa(st.sisa)}</span></div>`;
   }
   return `<div class="match">
     <div class="mhead"><small>${esc(m.tahap)} · ${esc(m.id)}</small><span class="st ${st.kode}">${st.teks}</span></div>
@@ -1140,26 +1177,10 @@ function kartuMatch(m) {
   </div>`;
 }
 
-// Juara 1 = pemenang Final, Juara 2 = tim yang kalah di Final (jika formatnya punya juara 2), plus pemain terbaik
+// Hanya Pemain Terbaik yang ditampilkan (Juara 1 & 2 dikosongkan)
 function juaraHtml() {
-  const h = CONFIG.HADIAH[maxTim()];
-  const f = cariMatch('F');
-  const j1 = f && f.pemenang ? cariTim(f.pemenang) : null;
-  const idKalah = f && f.pemenang ? (f.team_a === f.pemenang ? f.team_b : f.team_a) : null;
-  const j2 = idKalah ? cariTim(idKalah) : null;
-  const kartuJuara2 = h.juara2 == null ? '' : `
-    <div class="jcard j2">
-      <small>🥈 Juara 2</small>
-      <b>${j2 ? esc(namaTim(j2)) : 'Menunggu final'}</b>
-      <span>Hadiah ${rupiah(h.juara2)}</span>
-    </div>`;
   return `<div class="juara-grid">
-    <div class="jcard j1">
-      <small>🥇 Juara 1</small>
-      <b>${j1 ? esc(namaTim(j1)) : 'Menunggu final'}</b>
-      <span>Hadiah ${rupiah(h.juara1)}</span>
-    </div>${kartuJuara2}
-    <div class="jcard j3">
+    <div class="jcard j3" style="grid-column:1/-1">
       <small>⭐ Pemain Terbaik</small>
       <b>${db.mvp ? esc(db.mvp) : 'Belum ditentukan'}</b>
       <span>Ditentukan admin</span>
@@ -1288,9 +1309,9 @@ function renderAdmin() {
               <div class="field"><label for="durasi-${m.id}">Durasi join (menit)</label>
                 <input type="number" min="1" id="durasi-${m.id}" value="${m.durasi_join || CONFIG.DURASI_JOIN_DEFAULT}"></div>
               <div class="field"><label for="roomid-${m.id}">ID Room</label>
-                <input type="text" id="roomid-${m.id}" value="${esc(m.room_id || '')}" placeholder="Isi saat OPEN ROOM"></div>
+                <input type="text" id="roomid-${m.id}" value="${esc(m.room_id || '')}" placeholder="Isi ID room"></div>
               <div class="field"><label for="roompass-${m.id}">Password Room</label>
-                <input type="text" id="roompass-${m.id}" value="${esc(m.room_pass || '')}" placeholder="Isi saat OPEN ROOM"></div>
+                <input type="text" id="roompass-${m.id}" value="${esc(m.room_pass || '')}" placeholder="Isi password room"></div>
             </div>
             <button class="btn btn-small" data-aksi="simpanMatch" data-id="${m.id}">Simpan Jadwal & Room</button>
             <div style="margin-top:16px">
@@ -1308,9 +1329,23 @@ function renderAdmin() {
     ? db.kodeCash.map(k => `<span class="kode">${esc(k)}</span>`).join('')
     : '<span class="msg">Belum ada kode aktif.</span>';
 
+  const modeHtml = Object.keys(JUMLAH).map(m => {
+    const tutup = db.modeTutup.includes(m);
+    return `<button class="mt-btn" data-aksi="toggleMode" data-id="${m}">
+      <span>${LABEL_MODE[m]}</span>
+      <span class="${tutup ? 'st-close' : 'st-open'}">${tutup ? 'CLOSE' : 'OPEN'}</span>
+    </button>`;
+  }).join('');
+
   w.innerHTML = `
     <div class="panel" style="margin-bottom:18px">
       <div class="admin-bar"><span>Login sebagai <b>Admin</b></span><button class="btn btn-ghost btn-small" data-aksi="keluar">Keluar Admin</button></div>
+      <h2 class="judul">Status <span>Mode</span></h2>
+      <p class="msg" style="margin-bottom:12px">Tekan untuk membuka (OPEN) atau menutup (CLOSE) pendaftaran per mode. Mode yang CLOSE tidak bisa didaftari.</p>
+      <div class="mode-toggle">${modeHtml}</div>
+    </div>
+
+    <div class="panel" style="margin-bottom:18px">
       <h2 class="judul">Format <span>Turnamen</span></h2>
       <div class="row-inline">
         <div class="field"><label for="inputFormat">Jumlah tim</label>
@@ -1368,7 +1403,7 @@ function renderAdmin() {
 
     <div class="panel" style="margin-bottom:18px">
       <h2 class="judul">Jadwal, Room & <span>Hasil Laga</span></h2>
-      <p class="msg" style="margin-bottom:14px">Saat waktu main tiba, laga berubah menjadi OPEN ROOM selama durasi join. Tekan <b>Set Win</b> pada tim pemenang; tim lawan otomatis menjadi (eliminasi).</p>
+      <p class="msg" style="margin-bottom:14px">ID Room dan Password yang Anda simpan langsung tampil di Ruang Tunggu dan Bracket untuk semua pemain. Saat waktu main tiba, laga berubah menjadi OPEN ROOM selama durasi join. Tekan <b>Set Win</b> pada tim pemenang; tim lawan otomatis menjadi (eliminasi).</p>
       ${editorLaga}
     </div>
 
@@ -1413,6 +1448,13 @@ $('adminWrap').addEventListener('click', async e => {
     sessionStorage.removeItem('ff_admin');
     toast('Anda sudah keluar dari admin');
     return render();
+  }
+  if (aksi === 'toggleMode') {
+    const daftarTutup = db.modeTutup.includes(id)
+      ? db.modeTutup.filter(x => x !== id)
+      : [...db.modeTutup, id];
+    return jalankan(() => simpanPengaturan('mode_tutup', JSON.stringify(daftarTutup)),
+      db.modeTutup.includes(id) ? `${LABEL_MODE[id]} dibuka (OPEN)` : `${LABEL_MODE[id]} ditutup (CLOSE)`);
   }
   if (aksi === 'simpanFormat') {
     const nilai = $('inputFormat').value;
@@ -1499,7 +1541,7 @@ $('adminWrap').addEventListener('click', async e => {
     return jalankan(buatBracket, 'Bracket berhasil diacak ulang');
   }
   if (aksi === 'reset') {
-    const ok = await tanya('Reset semua data?', 'Semua tim, bracket, jadwal, kode cash, dan pemain terbaik akan dihapus. Tindakan ini tidak bisa dibatalkan.', 'Ya, reset semua', true);
+    const ok = await tanya('Reset semua data?', 'Semua tim, bracket, jadwal, kode cash, status mode, dan pemain terbaik akan dihapus. Tindakan ini tidak bisa dibatalkan.', 'Ya, reset semua', true);
     if (!ok) return;
     return jalankan(resetSemua, 'Semua data sudah direset');
   }
