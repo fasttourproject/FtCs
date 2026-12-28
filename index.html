@@ -172,6 +172,9 @@ input:focus,select:focus{border-color:var(--orange)}
 .mhead small{color:var(--muted);font-size:.78rem;font-weight:800;text-transform:uppercase}
 .room-box{margin-top:10px;padding:12px;border-radius:12px;background:rgba(56,210,122,.08);border:1px dashed var(--green);font-size:.9rem;line-height:1.7}
 .room-box b{color:var(--green);font-variant-numeric:tabular-nums}
+.room-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0}
+.salin-btn{padding:5px 12px;font-size:.78rem;font-weight:900;border-radius:8px;background:var(--green);color:#06140c;white-space:nowrap}
+.salin-btn.sudah{background:var(--panel2);color:var(--green);border:1px solid var(--green)}
 .hitung-kecil{font-size:1rem;font-weight:900;color:var(--orange);font-variant-numeric:tabular-nums}
 
 /* LABEL WIN / ELIMINASI */
@@ -625,6 +628,34 @@ async function cekPass(s) {
   return db.passHash ? h === db.passHash : s === CONFIG.PASSWORD_ADMIN;
 }
 
+// ===== SALIN KE CLIPBOARD =====
+// Tombol salin kecil di samping ID Room dan Password. Sekali tekan langsung tersalin.
+async function salinTeks(teks, btn) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(teks);
+    } else {
+      // Cadangan untuk browser yang membatasi clipboard
+      const area = document.createElement('textarea');
+      area.value = teks;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+    }
+    btn.textContent = 'Tersalin';
+    btn.classList.add('sudah');
+    setTimeout(() => { btn.textContent = 'Salin'; btn.classList.remove('sudah'); }, 1500);
+  } catch (e) {
+    toast('Gagal menyalin, salin manual', 'err');
+  }
+}
+function tombolSalin(teks) {
+  return `<button type="button" class="salin-btn" data-salin="${esc(teks)}">Salin</button>`;
+}
+
 // ===== NOTIFIKASI & DIALOG =====
 function toast(pesan, tipe = '') {
   const el = document.createElement('div');
@@ -671,6 +702,12 @@ function setFormMsg(teks, ok = false) {
 }
 window.addEventListener('error', e => tampilError('Error script: ' + e.message));
 window.addEventListener('unhandledrejection', e => tampilError('Error: ' + pesanError(e.reason)));
+
+// Satu penangan klik untuk semua tombol salin
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-salin]');
+  if (b) salinTeks(b.dataset.salin, b);
+});
 
 // ===== KONEKSI SUPABASE =====
 if (typeof supabase === 'undefined') tampilError('Library Supabase gagal dimuat. Periksa koneksi internet HP.');
@@ -1079,10 +1116,18 @@ function kartuMatch(m) {
   const st = statusMatch(m);
   let info = '';
   if (st.kode === 'open') {
-    info = `<div class="room-box">🔓 <b>OPEN ROOM</b><br>
-      ID Room: <b>${m.room_id ? esc(m.room_id) : 'belum diisi admin'}</b><br>
-      Password: <b>${m.room_pass ? esc(m.room_pass) : 'belum diisi admin'}</b><br>
-      Sisa waktu join: <b>${fmtSisa(st.sisa)}</b></div>`;
+    const idRoom = m.room_id || '';
+    const passRoom = m.room_pass || '';
+    info = `<div class="room-box">🔓 <b>OPEN ROOM</b>
+      <div class="room-row">
+        <span>ID Room: <b>${idRoom ? esc(idRoom) : 'belum diisi admin'}</b></span>
+        ${idRoom ? tombolSalin(idRoom) : ''}
+      </div>
+      <div class="room-row">
+        <span>Password: <b>${passRoom ? esc(passRoom) : 'belum diisi admin'}</b></span>
+        ${passRoom ? tombolSalin(passRoom) : ''}
+      </div>
+      <div>Sisa waktu join: <b>${fmtSisa(st.sisa)}</b></div></div>`;
   } else if (st.kode === 'tunggu') {
     info = `<div class="waktu">Mulai dalam <span class="hitung-kecil">${fmtSisa(st.sisa)}</span></div>`;
   }
