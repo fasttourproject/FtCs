@@ -228,6 +228,7 @@ th{color:var(--muted);font-weight:800;font-size:.78rem;text-transform:uppercase}
 .row-inline .field{flex:1;min-width:220px;margin:0}
 .admin-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;color:var(--muted);font-size:.9rem}
 .admin-bar b{color:var(--green)}
+.aksi-sel{display:flex;gap:6px;flex-wrap:wrap}
 
 #statusBox{margin:16px 32px 0;padding:12px 16px;border-radius:14px;background:#3a1212;border:1px solid var(--red);color:#ffb3b3;font-size:.88rem;word-break:break-word;line-height:1.5}
 #statusBox.hidden{display:none}
@@ -571,8 +572,10 @@ const CONFIG = {
   QRIS_SRC: 'qris.png',
   PASSWORD_ADMIN: 'admin123', // dipakai hanya jika password belum pernah diganti
   DURASI_JOIN_DEFAULT: 10,    // menit
+  // juara2: null berarti hanya Juara 1 yang ditampilkan dan mendapat hadiah
   HADIAH: {
     4: { juara1: 10000, juara2: 5000 },
+    6: { juara1: 15000, juara2: null },
     8: { juara1: 25000, juara2: 10000 }
   }
 };
@@ -580,8 +583,8 @@ const CONFIG = {
 // Jumlah pemain per tim sesuai mode
 const JUMLAH = { '1vs1': 1, '2vs2': 2, '3vs3': 3, '4vs4': 4 };
 
-// Jumlah tim sesuai format yang dipilih admin (4 atau 8)
-const maxTim = () => (db.format === 4 ? 4 : 8);
+// Jumlah tim sesuai format yang dipilih admin (4, 6, atau 8)
+const maxTim = () => db.format;
 
 // ===== UTILITAS =====
 const rupiah = n => 'Rp ' + Number(n).toLocaleString('id-ID');
@@ -596,8 +599,8 @@ const timAktif = () => db.tim.filter(aktif);
 const cariTim = id => db.tim.find(t => t.id === id);
 const cariMatch = id => db.bracket.find(m => m.id === id);
 const acakArray = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const URUT_MATCH = ['QF-1', 'QF-2', 'QF-3', 'QF-4', 'SF-1', 'SF-2', 'F'];
-const TAHAP = ['Perempat Final', 'Semifinal', 'Final'];
+const URUT_MATCH = ['R1-1', 'R1-2', 'R1-3', 'QF-1', 'QF-2', 'QF-3', 'QF-4', 'SF-1', 'SF-2', 'F'];
+const TAHAP = ['Fase Grup', 'Perempat Final', 'Semifinal', 'Final'];
 const bracketTerurut = () => [...db.bracket].sort((a, b) => {
   const ia = URUT_MATCH.indexOf(a.id), ib = URUT_MATCH.indexOf(b.id);
   return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
@@ -695,7 +698,8 @@ async function muatData() {
   const get = k => pengaturan.find(x => x.kunci === k)?.nilai || '';
   db.mulai = get('mulai');
   db.mvp = get('mvp');
-  db.format = parseInt(get('format'), 10) === 4 ? 4 : 8;
+  const f = parseInt(get('format'), 10);
+  db.format = [4, 6, 8].includes(f) ? f : 8;
   db.passHash = get('pass_admin');
   try { db.kodeCash = JSON.parse(get('kode_cash') || '[]'); } catch (e) { db.kodeCash = []; }
 }
@@ -958,6 +962,8 @@ $('formDaftar').addEventListener('submit', async e => {
 
 // ===== PENGOCOKAN & BRACKET =====
 // Format 4 tim: Semifinal 1 (Tim 1 vs 4), Semifinal 2 (Tim 2 vs 3), lalu Final.
+// Format 6 tim: Grup A (1 vs 2), Grup B (3 vs 4), Grup C (5 vs 6).
+//   Semifinal 1: pemenang A vs pemenang B. Semifinal 2: pemenang C (satu tim). Lalu Final.
 // Format 8 tim: Perempat Final (1v8, 4v5, 2v7, 3v6), Semifinal, lalu Final.
 async function buatBracket() {
   const n = maxTim();
@@ -984,6 +990,15 @@ async function buatBracket() {
     rows = [
       baru('SF-1', 'Semifinal', u[0], u[3], null, null),
       baru('SF-2', 'Semifinal', u[1], u[2], null, null),
+      baru('F', 'Final', null, null, 'SF-1', 'SF-2')
+    ];
+  } else if (n === 6) {
+    rows = [
+      baru('R1-1', 'Fase Grup', u[0], u[1], null, null),
+      baru('R1-2', 'Fase Grup', u[2], u[3], null, null),
+      baru('R1-3', 'Fase Grup', u[4], u[5], null, null),
+      baru('SF-1', 'Semifinal', null, null, 'R1-1', 'R1-2'),
+      baru('SF-2', 'Semifinal', null, null, 'R1-3', null),
       baru('F', 'Final', null, null, 'SF-1', 'SF-2')
     ];
   } else {
@@ -1080,24 +1095,25 @@ function kartuMatch(m) {
   </div>`;
 }
 
-// Juara 1 = pemenang Final, Juara 2 = tim yang kalah di Final, plus pemain terbaik
+// Juara 1 = pemenang Final, Juara 2 = tim yang kalah di Final (jika formatnya punya juara 2), plus pemain terbaik
 function juaraHtml() {
   const h = CONFIG.HADIAH[maxTim()];
   const f = cariMatch('F');
   const j1 = f && f.pemenang ? cariTim(f.pemenang) : null;
   const idKalah = f && f.pemenang ? (f.team_a === f.pemenang ? f.team_b : f.team_a) : null;
   const j2 = idKalah ? cariTim(idKalah) : null;
+  const kartuJuara2 = h.juara2 == null ? '' : `
+    <div class="jcard j2">
+      <small>🥈 Juara 2</small>
+      <b>${j2 ? esc(namaTim(j2)) : 'Menunggu final'}</b>
+      <span>Hadiah ${rupiah(h.juara2)}</span>
+    </div>`;
   return `<div class="juara-grid">
     <div class="jcard j1">
       <small>🥇 Juara 1</small>
       <b>${j1 ? esc(namaTim(j1)) : 'Menunggu final'}</b>
       <span>Hadiah ${rupiah(h.juara1)}</span>
-    </div>
-    <div class="jcard j2">
-      <small>🥈 Juara 2</small>
-      <b>${j2 ? esc(namaTim(j2)) : 'Menunggu final'}</b>
-      <span>Hadiah ${rupiah(h.juara2)}</span>
-    </div>
+    </div>${kartuJuara2}
     <div class="jcard j3">
       <small>⭐ Pemain Terbaik</small>
       <b>${db.mvp ? esc(db.mvp) : 'Belum ditentukan'}</b>
@@ -1255,6 +1271,7 @@ function renderAdmin() {
         <div class="field"><label for="inputFormat">Jumlah tim</label>
           <select id="inputFormat" ${db.bracket.length ? 'disabled' : ''}>
             <option value="4" ${db.format === 4 ? 'selected' : ''}>4 Tim (Semifinal & Final)</option>
+            <option value="6" ${db.format === 6 ? 'selected' : ''}>6 Tim (Fase Grup, Semifinal, Final)</option>
             <option value="8" ${db.format === 8 ? 'selected' : ''}>8 Tim (Perempat, Semifinal, Final)</option>
           </select></div>
         <button class="btn" data-aksi="simpanFormat" ${db.bracket.length ? 'disabled' : ''}>Simpan Format</button>
