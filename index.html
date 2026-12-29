@@ -16,7 +16,6 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 button{font-family:inherit;border:none;cursor:pointer}
 .hidden{display:none!important}
 svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-svg.ic-sm{width:18px;height:18px}
 
 /* TOPBAR */
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;position:sticky;top:0;z-index:20;background:rgba(10,18,32,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -107,7 +106,7 @@ svg.ic-sm{width:18px;height:18px}
 .mode.tutup:hover{transform:none;border-color:var(--line)}
 .mode .label-close{position:absolute;top:10px;left:10px;z-index:3;background:var(--red);color:#fff;font-weight:900;font-size:.68rem;padding:4px 9px;border-radius:7px}
 
-/* LAGA TERDEKAT (ala My Matches) */
+/* LAGA TERDEKAT */
 .laga-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
 .laga-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;background:var(--bg);border-radius:10px;margin-bottom:6px;font-weight:700;font-size:.9rem}
 .laga-row:last-child{margin-bottom:0}
@@ -199,7 +198,7 @@ input:focus,select:focus{border-color:var(--blue)}
 .tag.win{background:var(--green);color:#052e16}
 .tag.elim{background:var(--red);color:#fff}
 
-/* BRACKET (garis penghubung) */
+/* BRACKET */
 .bracket{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:28px;overflow-x:auto;padding:4px 4px 14px}
 .kolom h3{color:var(--cyan);text-transform:uppercase;font-size:.76rem;margin-bottom:12px;text-align:center;letter-spacing:1px;font-weight:900}
 .kolom .match{box-shadow:0 0 0 1px rgba(56,189,248,.08)}
@@ -230,7 +229,6 @@ input:focus,select:focus{border-color:var(--blue)}
 .admin-page .msg{color:#5b6b86}
 .admin-page .sub{color:#1e6fd9}
 .admin-page input[type=text],.admin-page input[type=password],.admin-page input[type=datetime-local],.admin-page input[type=number],.admin-page select{background:#f8fbff;border:1px solid #cdd9ea;color:#1f2a44}
-.admin-page .btn{box-shadow:none}
 .admin-page .btn-ghost{color:#1f2a44;border-color:#cdd9ea;background:#fff}
 .admin-page .btn-danger{background:#e53935}
 .admin-page .st{background:#e6eefb;color:#1e6fd9}
@@ -261,6 +259,13 @@ th,td{padding:10px 8px;text-align:left;vertical-align:middle}
 th{font-weight:800;font-size:.72rem;text-transform:uppercase}
 .form-pass{margin-top:14px;padding-top:14px;border-top:1px solid #e6edf7}
 
+/* FORM PASSWORD BARU (dari link reset) */
+.reset-box{max-width:420px;margin:40px auto;background:#fff;color:#1f2a44;border-radius:18px;padding:24px;border:1px solid #dfe7f3}
+.reset-box h2{font-size:1.15rem;font-weight:900;text-transform:uppercase;margin-bottom:10px}
+.reset-box h2 span{color:#1e6fd9}
+.reset-box .msg{color:#5b6b86}
+.reset-box input{background:#f8fbff;border:1px solid #cdd9ea;color:#1f2a44}
+
 #statusBox{margin:14px 20px 0;padding:12px 16px;border-radius:14px;background:#3b1220;border:1px solid var(--red);color:#fecaca;font-size:.88rem;word-break:break-word;line-height:1.5}
 #statusBox.hidden{display:none}
 #statusBox button{margin-top:8px}
@@ -273,7 +278,6 @@ footer{text-align:center;padding:24px 20px 8px;color:var(--muted);font-size:.76r
   .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:rgba(10,18,32,.97);border-top:1px solid var(--line);z-index:30;padding:8px 4px 10px;justify-content:space-around;backdrop-filter:blur(8px)}
   .bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:.66rem;font-weight:800;text-decoration:none;cursor:pointer;padding:4px 0}
   .bottomnav a.aktif{color:var(--cyan)}
-  .bottomnav a.aktif svg{filter:drop-shadow(0 0 6px rgba(56,189,248,.6))}
   .topbar{padding:12px 16px}
   .wrap{padding:14px 16px 24px}
   .hero-teks{max-width:70%}
@@ -319,6 +323,20 @@ footer{text-align:center;padding:24px 20px 8px;color:var(--muted);font-size:.76r
     </header>
 
     <div id="statusBox" class="hidden"></div>
+
+    <!-- FORM GANTI PASSWORD (muncul dari link reset di email) -->
+    <div id="page-reset" class="page">
+      <div class="wrap">
+        <div class="reset-box">
+          <h2>Buat <span>Password Baru</span></h2>
+          <p class="msg">Masukkan password baru untuk akun admin. Minimal 8 karakter.</p>
+          <div class="field" style="margin-top:14px"><label for="resetBaru">Password baru</label><input type="password" id="resetBaru" autocomplete="new-password"></div>
+          <div class="field"><label for="resetBaru2">Konfirmasi password baru</label><input type="password" id="resetBaru2" autocomplete="new-password"></div>
+          <button class="btn btn-block" id="btnResetSimpan">Simpan Password Baru</button>
+          <p class="msg" id="resetMsg"></p>
+        </div>
+      </div>
+    </div>
 
     <!-- BERANDA -->
     <div id="page-home" class="page active">
@@ -604,10 +622,10 @@ footer{text-align:center;padding:24px 20px 8px;color:var(--muted);font-size:.76r
 const CONFIG = {
   SUPABASE_URL: 'https://rotvkrhbhxjqrfyxrlxa.supabase.co',
   SUPABASE_KEY: 'sb_publishable_BC5_EDF5BCT77Eiy7Te1Yg_67tizi5E',
+  ADMIN_EMAIL: 'rivalaguntur@gmail.com',
   BETS: [2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000],
   QRIS_SRC: 'qris.png',
-  PASSWORD_ADMIN: 'admin123', // dipakai hanya jika password belum pernah diganti
-  DURASI_JOIN_DEFAULT: 10,    // menit
+  DURASI_JOIN_DEFAULT: 10,
   HADIAH: {
     4: { juara1: 10000, juara2: 5000 },
     6: { juara1: 15000, juara2: null },
@@ -645,16 +663,6 @@ const fmtSisa = ms => {
   const s = Math.max(0, Math.floor(ms / 1000));
   return `${dua(Math.floor(s / 3600))}:${dua(Math.floor(s % 3600 / 60))}:${dua(s % 60)}`;
 };
-
-async function hashPw(s) {
-  if (!globalThis.crypto || !crypto.subtle) return 'p:' + s;
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  return [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
-}
-async function cekPass(s) {
-  const h = await hashPw(s);
-  return db.passHash ? h === db.passHash : s === CONFIG.PASSWORD_ADMIN;
-}
 
 // ===== SALIN =====
 async function salinTeks(teks, btn) {
@@ -739,11 +747,12 @@ if (typeof supabase === 'undefined') tampilError('Library Supabase gagal dimuat.
 const sb = (typeof supabase !== 'undefined') ? supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY) : null;
 
 // ===== STATE =====
-let db = { tim: [], bracket: [], mulai: '', mvp: '', format: 8, passHash: '', kodeCash: [], modeTutup: [] };
+let db = { tim: [], bracket: [], mulai: '', mvp: '', format: 8, kodeCash: [], modeTutup: [] };
 let mode = '1vs1', taruhan = CONFIG.BETS[0], halamanAktif = 'home';
-let adminOk = sessionStorage.getItem('ff_admin') === '1';
+let adminOk = false;
 let menungguBayar = null;
 let formPassTerbuka = false;
+let modeReset = false; // true jika halaman dibuka dari link reset password di email
 
 // ===== DATABASE =====
 async function muatData() {
@@ -763,7 +772,6 @@ async function muatData() {
   db.mvp = get('mvp');
   const f = parseInt(get('format'), 10);
   db.format = [4, 6, 8].includes(f) ? f : 8;
-  db.passHash = get('pass_admin');
   try { db.kodeCash = JSON.parse(get('kode_cash') || '[]'); } catch (e) { db.kodeCash = []; }
   try { db.modeTutup = JSON.parse(get('mode_tutup') || '[]'); } catch (e) { db.modeTutup = []; }
 }
@@ -782,6 +790,7 @@ async function muatUlang() {
 }
 
 function render() {
+  if (modeReset) { tampilHalaman('reset'); return; }
   cekMenungguBayar();
   updateBeranda();
   renderMode();
@@ -791,12 +800,14 @@ function render() {
   if (halamanAktif === 'bracket') renderBracket();
   if (halamanAktif === 'admin') renderAdmin();
   if (halamanAktif === 'daftar') renderStatusBayar();
-  updateNavAktif();
+  $('btnAdminTop').classList.toggle('aktif', halamanAktif === 'admin');
 }
 
-// Tombol Admin di kanan atas ikut menyala saat halaman Admin dibuka
-function updateNavAktif() {
-  $('btnAdminTop').classList.toggle('aktif', halamanAktif === 'admin');
+// Tampilkan satu halaman saja (dipakai juga untuk form reset password)
+function tampilHalaman(halaman) {
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + halaman));
+  document.querySelectorAll('.menu a[data-go], .bottomnav a[data-go]').forEach(a => a.classList.toggle('aktif', a.dataset.go === halaman));
+  $('btnAdminTop').classList.toggle('aktif', halaman === 'admin');
 }
 
 function renderMode() {
@@ -817,12 +828,10 @@ function renderMode() {
   });
 }
 
-// Laga terdekat di beranda (laga yang belum selesai)
 function renderHome() {
   const laga = bracketTerurut().filter(m => !m.pemenang && m.team_a && m.team_b).slice(0, 3);
   $('homeMatches').innerHTML = laga.length
-    ? laga.map(m => `
-        <div class="laga-row"><span>${esc(namaSlot(m.team_a))}</span><span class="vs">VS</span><span>${esc(namaSlot(m.team_b))}</span></div>`).join('')
+    ? laga.map(m => `<div class="laga-row"><span>${esc(namaSlot(m.team_a))}</span><span class="vs">VS</span><span>${esc(namaSlot(m.team_b))}</span></div>`).join('')
     : '<p class="msg" style="margin:0">Belum ada laga. Bracket dibuat otomatis saat tim lengkap.</p>';
 }
 
@@ -907,8 +916,7 @@ function statusMatch(m) {
 // ===== NAVIGASI =====
 function tampil(halaman) {
   halamanAktif = halaman;
-  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + halaman));
-  document.querySelectorAll('.menu a[data-go], .bottomnav a[data-go]').forEach(a => a.classList.toggle('aktif', a.dataset.go === halaman));
+  tampilHalaman(halaman);
   render();
   window.scrollTo(0, 0);
 }
@@ -1003,19 +1011,7 @@ $('qrisImg').onerror = () => { $('qrisImg').style.display = 'none'; $('qrisNote'
 $('formDaftar').addEventListener('input', ringkasan);
 $('formDaftar').addEventListener('change', ringkasan);
 
-async function insertTim(d, bayar, lunas) {
-  const urut = Math.max(0, ...db.tim.map(t => t.urut)) + 1;
-  const tim = {
-    id: 'T' + Date.now(), mode: d.mode, nama1: d.nama1, nama2: d.nama2,
-    uid1: '', uid2: '', wa: '', taruhan: d.taruhan,
-    bayar, lunas, urut, nomor: 0
-  };
-  const { error } = await sb.from('tim').insert(tim);
-  if (error) throw error;
-  localStorage.setItem('ff_tim_saya', tim.id);
-  return tim;
-}
-
+// Pendaftaran lewat fungsi database (memeriksa kode cash dan membuat bracket di server)
 $('formDaftar').addEventListener('submit', async e => {
   e.preventDefault();
   setFormMsg('');
@@ -1037,37 +1033,36 @@ $('formDaftar').addEventListener('submit', async e => {
     if (d.bayar === 'Cash') {
       const kode = v('kodeCash').toUpperCase();
       if (!kode) return setFormMsg('Masukkan kode verifikasi dari admin.');
-      if (!db.kodeCash.includes(kode)) return setFormMsg('Kode verifikasi salah atau sudah dipakai.');
-
-      const sisaKode = db.kodeCash.filter(k => k !== kode);
-      await simpanPengaturan('kode_cash', JSON.stringify(sisaKode));
-      try {
-        await insertTim(d, 'Cash', true);
-      } catch (err) {
-        await simpanPengaturan('kode_cash', JSON.stringify(db.kodeCash));
-        throw err;
-      }
-      await muatData();
-      if (timAktif().length === maxTim() && !db.bracket.length) await buatBracket();
+      const { data: id, error } = await sb.rpc('daftar_tim', {
+        p_mode: mode, p_nama1: d.nama1, p_nama2: d.nama2,
+        p_taruhan: d.taruhan, p_bayar: 'Cash', p_kode: kode
+      });
+      if (error) throw error;
+      localStorage.setItem('ff_tim_saya', id);
       await muatData().catch(() => {});
       setFormMsg('');
       toast('Pendaftaran berhasil!', 'ok');
       tampil('tunggu');
     } else {
-      const tim = await insertTim(d, 'QRIS (menunggu)', false);
-      menungguBayar = tim.id;
+      const { data: id, error } = await sb.rpc('daftar_tim', {
+        p_mode: mode, p_nama1: d.nama1, p_nama2: d.nama2,
+        p_taruhan: d.taruhan, p_bayar: 'QRIS', p_kode: ''
+      });
+      if (error) throw error;
+      localStorage.setItem('ff_tim_saya', id);
+      menungguBayar = id;
       await muatData().catch(() => {});
       toast('Pendaftaran QRIS dicatat. Menunggu verifikasi admin.', 'ok');
       render();
     }
   } catch (err) {
-    setFormMsg('Gagal menyimpan: ' + pesanError(err) + '. Pastikan SQL sudah dijalankan.');
+    setFormMsg('Gagal mendaftar: ' + pesanError(err));
   } finally {
     btn.disabled = !!menungguBayar;
   }
 });
 
-// ===== PENGOCOKAN & BRACKET =====
+// ===== BRACKET (dipakai admin yang sudah login) =====
 async function buatBracket() {
   const n = maxTim();
   const { data: semua, error: errTim } = await sb.from('tim').select('id,urut,bayar').order('urut');
@@ -1076,18 +1071,15 @@ async function buatBracket() {
   if (terkonfirmasi.length !== n) {
     throw new Error(`Jumlah tim terkonfirmasi harus ${n}, saat ini ${terkonfirmasi.length}`);
   }
-
   const u = acakArray(terkonfirmasi.map(t => t.id));
   for (let i = 0; i < u.length; i++) {
     const { error } = await sb.from('tim').update({ nomor: i + 1 }).eq('id', u[i]);
     if (error) throw error;
   }
-
   const baru = (id, tahap, a, b, srcA, srcB) => ({
     id, tahap, team_a: a, team_b: b, src_a: srcA, src_b: srcB,
     pemenang: null, waktu: '', room_id: '', room_pass: '', durasi_join: CONFIG.DURASI_JOIN_DEFAULT
   });
-
   let rows;
   if (n === 4) {
     rows = [
@@ -1115,7 +1107,6 @@ async function buatBracket() {
       baru('F', 'Final', null, null, 'SF-1', 'SF-2')
     ];
   }
-
   const hapus = await sb.from('bracket').delete().neq('id', '');
   if (hapus.error) throw hapus.error;
   const { error } = await sb.from('bracket').insert(rows);
@@ -1151,7 +1142,7 @@ async function hapusTim(id) {
   const { data, error } = await sb.from('tim').delete().eq('id', id).select();
   if (error) throw error;
   if (!data || data.length === 0) {
-    throw new Error('Tim tidak terhapus. Jalankan SQL grant (delete) di SQL Editor, lalu coba lagi.');
+    throw new Error('Tim tidak terhapus. Periksa login admin atau policy delete di Supabase.');
   }
   if (localStorage.getItem('ff_tim_saya') === id) localStorage.removeItem('ff_tim_saya');
 }
@@ -1206,7 +1197,6 @@ function kartuMatch(m) {
   </div>`;
 }
 
-// Juara ditampilkan di bawah bracket: hanya Pemain Terbaik
 function juaraHtml() {
   return `<div class="juara-grid">
     <div class="jcard">
@@ -1268,7 +1258,7 @@ function renderTunggu() {
   }).join('');
 }
 
-// ===== ADMIN (terang & sederhana) =====
+// ===== ADMIN (login Supabase Auth) =====
 function renderAdmin() {
   const w = $('adminWrap');
   if (!adminOk) {
@@ -1276,17 +1266,18 @@ function renderAdmin() {
     w.innerHTML = `
       <div class="panel" style="max-width:380px;margin:20px auto">
         <h2 class="judul">Login <span>Admin</span></h2>
-        <div class="field"><label for="passAdmin">Password</label><input type="password" id="passAdmin" placeholder="Masukkan password admin"></div>
+        <div class="field"><label for="emailAdmin">Email</label><input type="text" id="emailAdmin" value="${esc(CONFIG.ADMIN_EMAIL)}" autocomplete="username"></div>
+        <div class="field"><label for="passAdmin">Password</label><input type="password" id="passAdmin" autocomplete="current-password"></div>
         <button class="btn btn-block" id="btnLogin">Masuk</button>
         <p class="msg" id="msgLogin"></p>
       </div>`;
     const login = async () => {
-      if (await cekPass($('passAdmin').value)) {
-        adminOk = true;
-        sessionStorage.setItem('ff_admin', '1');
-        toast('Login admin berhasil', 'ok');
-        renderAdmin();
-      } else $('msgLogin').textContent = 'Password salah.';
+      $('msgLogin').textContent = 'Memproses...';
+      const { error } = await sb.auth.signInWithPassword({
+        email: $('emailAdmin').value.trim(),
+        password: $('passAdmin').value
+      });
+      if (error) $('msgLogin').textContent = 'Email atau password salah.';
     };
     $('btnLogin').onclick = login;
     $('passAdmin').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
@@ -1368,7 +1359,7 @@ function renderAdmin() {
   const formPass = formPassTerbuka ? `
     <div class="form-pass">
       <div class="field"><label for="passLama">Password lama</label><input type="password" id="passLama" autocomplete="current-password"></div>
-      <div class="field"><label for="passBaru">Password baru (minimal 6 karakter)</label><input type="password" id="passBaru" autocomplete="new-password"></div>
+      <div class="field"><label for="passBaru">Password baru (minimal 8 karakter)</label><input type="password" id="passBaru" autocomplete="new-password"></div>
       <div class="field"><label for="passBaru2">Konfirmasi password baru</label><input type="password" id="passBaru2" autocomplete="new-password"></div>
       <button class="btn btn-small" data-aksi="gantiPass">Simpan Password Baru</button>
     </div>` : '';
@@ -1470,13 +1461,28 @@ $('adminWrap').addEventListener('click', async e => {
   const aksi = b.dataset.aksi, id = b.dataset.id;
 
   if (aksi === 'keluar') {
-    adminOk = false;
-    sessionStorage.removeItem('ff_admin');
+    await sb.auth.signOut();
     toast('Anda sudah keluar dari admin');
-    return render();
+    return;
   }
   if (aksi === 'togglePass') {
     formPassTerbuka = !formPassTerbuka;
+    return renderAdmin();
+  }
+  if (aksi === 'gantiPass') {
+    const lama = $('passLama').value;
+    const baru1 = $('passBaru').value;
+    const baru2 = $('passBaru2').value;
+    if (baru1.length < 8) return toast('Password baru minimal 8 karakter', 'err');
+    if (baru1 !== baru2) return toast('Konfirmasi password tidak sama', 'err');
+    const { data: u } = await sb.auth.getUser();
+    const email = u?.user?.email || CONFIG.ADMIN_EMAIL;
+    const { error: errLama } = await sb.auth.signInWithPassword({ email, password: lama });
+    if (errLama) return toast('Password lama salah', 'err');
+    const { error } = await sb.auth.updateUser({ password: baru1 });
+    if (error) return toast('Gagal ganti password: ' + error.message, 'err');
+    formPassTerbuka = false;
+    toast('Password admin berhasil diganti', 'ok');
     return renderAdmin();
   }
   if (aksi === 'toggleMode') {
@@ -1509,17 +1515,6 @@ $('adminWrap').addEventListener('click', async e => {
     const ok = await tanya('Hapus semua kode?', 'Kode cash yang belum dipakai akan hangus.', 'Ya, hapus', true);
     if (!ok) return;
     return jalankan(() => simpanPengaturan('kode_cash', '[]'), 'Semua kode dihapus');
-  }
-  if (aksi === 'gantiPass') {
-    const lama = $('passLama').value;
-    const baru1 = $('passBaru').value;
-    const baru2 = $('passBaru2').value;
-    if (!(await cekPass(lama))) return toast('Password lama salah', 'err');
-    if (baru1.length < 6) return toast('Password baru minimal 6 karakter', 'err');
-    if (baru1 !== baru2) return toast('Konfirmasi password tidak sama', 'err');
-    const hash = await hashPw(baru1);
-    formPassTerbuka = false;
-    return jalankan(() => simpanPengaturan('pass_admin', hash), 'Password admin berhasil diganti');
   }
   if (aksi === 'simpanMulai') {
     const nilai = $('inputMulai').value;
@@ -1578,11 +1573,39 @@ $('adminWrap').addEventListener('click', async e => {
   }
 });
 
+// ===== FORM RESET PASSWORD (dari link email) =====
+$('btnResetSimpan').addEventListener('click', async () => {
+  const p1 = $('resetBaru').value;
+  const p2 = $('resetBaru2').value;
+  if (p1.length < 8) { $('resetMsg').textContent = 'Password minimal 8 karakter.'; return; }
+  if (p1 !== p2) { $('resetMsg').textContent = 'Konfirmasi password tidak sama.'; return; }
+  const { error } = await sb.auth.updateUser({ password: p1 });
+  if (error) { $('resetMsg').textContent = 'Gagal menyimpan: ' + error.message; return; }
+  await sb.auth.signOut();
+  modeReset = false;
+  toast('Password berhasil diganti. Silakan login lagi di menu Admin.', 'ok');
+  tampil('admin');
+});
+
 // ===== INIT =====
 async function mulai() {
   renderBet();
   ringkasan();
   if (!sb) return;
+
+  // Link reset password dari email membawa tanda "type=recovery" di alamat
+  if ((window.location.hash || '').includes('type=recovery')) {
+    modeReset = true;
+  }
+
+  const { data } = await sb.auth.getSession();
+  adminOk = !!(data && data.session);
+  sb.auth.onAuthStateChange((event, session) => {
+    adminOk = !!session;
+    if (event === 'PASSWORD_RECOVERY') modeReset = true;
+    render();
+  });
+
   try {
     await muatData();
     sembunyikanError();
