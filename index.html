@@ -7,269 +7,286 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --bg:#0a0a10;--panel:#14141d;--panel2:#1b1b27;--line:#2a2a3a;
-  --orange:#ff7a00;--yellow:#ffd23f;--red:#ff3d3d;--green:#38d27a;
-  --text:#f5f5fa;--muted:#9b9bb0;--blue:#00b4ff;
-  --sidebar:230px;
+  --bg:#0a1220;--panel:#121f38;--panel2:#18294a;--line:#23375c;
+  --blue:#1e90ff;--cyan:#38bdf8;--orange:#ff7a00;--yellow:#ffd23f;
+  --red:#ff3d3d;--green:#22c55e;--text:#f1f5ff;--muted:#8ea3c7;
 }
 html,body{min-height:100%}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;padding-bottom:84px}
 button{font-family:inherit;border:none;cursor:pointer}
 .hidden{display:none!important}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+svg.ic-sm{width:18px;height:18px}
 
-/* LAYOUT */
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;position:sticky;top:0;z-index:20;background:rgba(10,18,32,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1rem;letter-spacing:.5px}
+.logo-ic{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;font-size:.95rem;font-weight:900;color:#fff;box-shadow:0 0 18px rgba(30,144,255,.5)}
+.logo b{color:var(--cyan)}
+.top-aksi{display:flex;gap:10px;align-items:center}
+.ikon-bulat{width:40px;height:40px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;color:var(--text);position:relative;cursor:pointer;transition:.2s}
+.ikon-bulat:hover{border-color:var(--cyan);color:var(--cyan)}
+.ikon-bulat.aktif{background:linear-gradient(135deg,var(--blue),var(--cyan));border-color:transparent;color:#fff}
+.ikon-bulat .dot{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid var(--panel2)}
+
+/* SIDEBAR (desktop) */
 .app{display:flex;min-height:100vh}
-.sidebar{width:var(--sidebar);background:linear-gradient(180deg,#120a06,#0a0a10);border-right:1px solid var(--line);padding:22px 16px;position:fixed;top:0;bottom:0;left:0;display:flex;flex-direction:column;gap:6px;z-index:20}
-.main{margin-left:var(--sidebar);flex:1;min-width:0;padding-bottom:20px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.15rem;letter-spacing:1px;padding:4px 8px 22px}
-.logo-ic{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--orange),var(--red));display:grid;place-items:center;font-size:1.2rem;box-shadow:0 0 20px rgba(255,122,0,.5)}
-.logo b{color:var(--orange)}
+.sidebar{width:220px;background:#0e1a2e;border-right:1px solid var(--line);padding:22px 14px;position:fixed;top:0;bottom:0;left:0;display:flex;flex-direction:column;gap:6px;z-index:25}
+.sidebar .logo{padding:4px 8px 22px}
 .menu a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;color:var(--muted);text-decoration:none;font-weight:700;cursor:pointer;transition:.2s}
 .menu a:hover{background:var(--panel);color:var(--text)}
-.menu a.aktif{background:linear-gradient(90deg,rgba(255,122,0,.25),rgba(255,210,63,.08));color:var(--yellow);box-shadow:inset 3px 0 0 var(--orange)}
-.menu .ic{width:22px;text-align:center;font-size:1.05rem}
+.menu a.aktif{background:linear-gradient(90deg,rgba(30,144,255,.3),rgba(56,189,248,.05));color:var(--cyan);box-shadow:inset 3px 0 0 var(--blue)}
 .side-foot{margin-top:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:.85rem;color:var(--muted)}
-.side-foot strong{color:var(--yellow);display:block;font-size:1.4rem;margin-top:4px}
+.side-foot strong{color:var(--cyan);display:block;font-size:1.4rem;margin-top:4px}
+.main{margin-left:220px;flex:1;min-width:0}
+
+/* BOTTOM NAV (HP) */
 .bottomnav{display:none}
 
 /* HALAMAN */
 .page{display:none}
 .page.active{display:block}
+.wrap{padding:18px 20px 30px}
 
 /* HERO */
-.hero{position:relative;min-height:340px;border-radius:24px;overflow:hidden;margin:24px 32px 0;background:#0b0b14 url('img/hex-biru.jpg') center/cover;border:1px solid var(--line);display:flex;align-items:center}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,16,.95) 25%,rgba(10,10,16,.2) 70%)}
-.hero-teks{position:relative;z-index:2;padding:40px;max-width:560px}
-.hero-tag{display:inline-block;background:var(--yellow);color:#111;font-weight:900;font-size:.75rem;padding:5px 12px;border-radius:6px;letter-spacing:1px;text-transform:uppercase}
-.hero h1{font-size:clamp(2rem,5vw,3.6rem);font-weight:900;line-height:1;margin:16px 0 12px;text-transform:uppercase;font-style:italic}
-.hero h1 span{background:linear-gradient(90deg,var(--yellow),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:#cfcfe0;margin-bottom:22px}
-.karakter{position:absolute;right:-20px;bottom:-10px;height:110%;z-index:1;filter:drop-shadow(0 0 30px rgba(255,122,0,.35));pointer-events:none}
-
-.blok{margin:20px 32px 0}
-
-/* STATISTIK */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 32px 0}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
-.stat small{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;display:block}
-.stat b{display:block;font-size:1.8rem;font-weight:900;margin-top:4px}
-.stat b.o{color:var(--orange)} .stat b.y{color:var(--yellow)} .stat b.g{color:var(--green)}
-
-/* JADWAL TURNAMEN */
-.jadwal-box{background:linear-gradient(135deg,rgba(255,122,0,.15),rgba(255,210,63,.04));border:1px solid var(--orange);border-radius:18px;padding:20px 22px}
-.jadwal-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.jadwal-head small{color:var(--yellow);font-weight:900;text-transform:uppercase;letter-spacing:.8px;font-size:.8rem}
-.jadwal-head .tgl{color:var(--muted);font-size:.88rem}
-.hitung{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.hitung div{background:var(--bg);border:1px solid var(--line);border-radius:14px;text-align:center;padding:14px 4px}
-.hitung b{display:block;font-size:2rem;font-weight:900;color:var(--orange);line-height:1;font-variant-numeric:tabular-nums}
-.hitung span{display:block;color:var(--muted);font-size:.72rem;text-transform:uppercase;margin-top:8px;letter-spacing:.6px}
-.jadwal-kosong{color:var(--muted);font-size:.95rem;line-height:1.6}
-.jadwal-kosong b{color:var(--text);font-size:1.1rem;display:block;margin-bottom:4px}
-
-/* SECTION */
-.section{padding:30px 32px 0}
-.section-head h2{font-size:1.4rem;font-weight:900;text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px}
-.section-head h2 span{color:var(--orange)}
-
-/* KARTU MODE */
-.mode-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
-.mode{position:relative;height:260px;border-radius:20px;overflow:hidden;cursor:pointer;border:1px solid var(--line);background:#0b0b14;transition:transform .25s,border-color .25s,box-shadow .25s;display:flex;align-items:flex-end}
-.mode:hover{transform:translateY(-5px);border-color:var(--orange);box-shadow:0 14px 40px rgba(255,122,0,.3)}
-.mode .bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.55;transition:.3s}
-.mode:hover .bg{opacity:.75;transform:scale(1.05)}
-.mode-1 .bg,.mode-3 .bg{background-image:url('img/hex-ungu.jpg')}
-.mode-2 .bg,.mode-4 .bg{background-image:url('img/hex-biru.jpg')}
-.mode::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 20%,rgba(10,10,16,.96) 85%)}
-.mode .figur{position:absolute;right:10px;top:10px;height:80%;z-index:1;filter:drop-shadow(0 0 22px rgba(255,122,0,.4));transition:.3s}
-.mode:hover .figur{transform:scale(1.04) translateY(-4px)}
-.mode-isi{position:relative;z-index:2;padding:20px;width:100%}
-.badge-mode{display:inline-block;font-size:.72rem;font-weight:900;padding:4px 10px;border-radius:6px;background:var(--blue);color:#06121c;letter-spacing:.5px}
-.mode-2 .badge-mode,.mode-4 .badge-mode{background:var(--red);color:#fff}
-.mode h3{font-size:2rem;font-weight:900;font-style:italic;margin:10px 0 4px;text-transform:uppercase}
-.mode p{color:#c8c8d8;font-size:.92rem;max-width:70%}
-.mode .cta{display:inline-block;margin-top:12px;background:var(--yellow);color:#111;font-weight:900;padding:9px 16px;border-radius:10px;font-size:.9rem}
-.mode.tutup{cursor:not-allowed;filter:grayscale(1);opacity:.6}
-.mode.tutup:hover{transform:none;box-shadow:none;border-color:var(--line)}
-.mode .label-close{position:absolute;top:14px;left:14px;z-index:3;background:var(--red);color:#fff;font-weight:900;font-size:.75rem;padding:5px 12px;border-radius:8px;letter-spacing:1px}
+.hero{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(120deg,#0f2b52,#1e4f8a);border:1px solid var(--line);min-height:210px;display:flex;align-items:center;padding:26px}
+.hero-img{position:absolute;inset:0;background:url('img/hex-biru.jpg') center/cover;opacity:.3}
+.hero-teks{position:relative;z-index:2;max-width:62%}
+.tag-live{display:inline-block;background:var(--red);color:#fff;font-weight:900;font-size:.7rem;padding:4px 10px;border-radius:6px;letter-spacing:1px}
+.hero h1{font-size:clamp(1.6rem,5vw,2.4rem);font-weight:900;line-height:1.05;margin:12px 0 8px;text-transform:uppercase}
+.hero h1 span{color:var(--yellow)}
+.hero .hitung-hero{font-size:.98rem;color:var(--cyan);font-weight:800;margin-bottom:14px}
+.hero .karakter{position:absolute;right:-6px;bottom:-6px;height:100%;z-index:1;filter:drop-shadow(0 0 20px rgba(30,144,255,.45))}
 
 /* TOMBOL */
-.btn{display:inline-block;padding:11px 20px;border-radius:12px;background:linear-gradient(90deg,var(--orange),var(--yellow));color:#111;font-weight:900;font-size:.95rem;cursor:pointer;transition:.2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:12px;background:linear-gradient(90deg,var(--blue),var(--cyan));color:#fff;font-weight:800;font-size:.95rem;cursor:pointer;box-shadow:0 6px 18px rgba(30,144,255,.35)}
 .btn:hover{filter:brightness(1.08)}
-.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
-.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
-.btn-danger{background:var(--red);color:#fff}
-.btn-small{padding:7px 13px;font-size:.85rem}
-.btn-block{width:100%;display:block;text-align:center;padding:15px;font-size:1.05rem;margin-top:16px}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none;box-shadow:none}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}
+.btn-danger{background:var(--red);color:#fff;box-shadow:none}
+.btn-small{padding:7px 14px;font-size:.84rem;border-radius:10px}
+.btn-block{width:100%;padding:15px;font-size:1.02rem;margin-top:16px}
 
-/* PANEL & FORM */
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
-.judul{font-size:1.5rem;font-weight:900;text-transform:uppercase;font-style:italic;margin-bottom:12px}
-.judul span{color:var(--yellow)}
-.sub{margin:22px 0 10px;color:var(--orange);font-size:.9rem;text-transform:uppercase;letter-spacing:.8px;font-weight:900}
-.field{margin-bottom:14px}
-.field label{display:block;margin-bottom:6px;font-size:.88rem;color:var(--muted)}
+/* SECTION */
+.judul-blok{font-size:1.05rem;font-weight:900;margin:24px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.judul-blok small{color:var(--muted);font-size:.78rem;font-weight:700}
+
+/* STATISTIK */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat small{color:var(--muted);font-size:.7rem;text-transform:uppercase;display:block}
+.stat b{display:block;font-size:1.4rem;font-weight:900;margin-top:4px}
+.stat b.o{color:var(--orange)} .stat b.y{color:var(--yellow)} .stat b.g{color:var(--green)}
+
+/* JADWAL */
+.jadwal-box{background:linear-gradient(135deg,rgba(30,144,255,.2),rgba(56,189,248,.04));border:1px solid var(--blue);border-radius:18px;padding:18px}
+.jadwal-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.jadwal-head small{color:var(--cyan);font-weight:900;text-transform:uppercase;letter-spacing:.6px;font-size:.76rem}
+.jadwal-head .tgl{color:var(--muted);font-size:.84rem}
+.hitung{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hitung div{background:var(--bg);border:1px solid var(--line);border-radius:12px;text-align:center;padding:12px 4px}
+.hitung b{display:block;font-size:1.7rem;font-weight:900;color:var(--cyan);line-height:1;font-variant-numeric:tabular-nums}
+.hitung span{display:block;color:var(--muted);font-size:.66rem;text-transform:uppercase;margin-top:6px}
+.jadwal-kosong{color:var(--muted);font-size:.92rem;line-height:1.6}
+.jadwal-kosong b{color:var(--text);font-size:1.02rem;display:block;margin-bottom:4px}
+
+/* KARTU MODE */
+.mode-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.mode{position:relative;height:190px;border-radius:18px;overflow:hidden;cursor:pointer;border:1px solid var(--line);background:var(--panel);display:flex;align-items:flex-end;transition:.2s}
+.mode:hover{transform:translateY(-3px);border-color:var(--blue)}
+.mode .bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.5}
+.mode-1 .bg,.mode-3 .bg{background-image:url('img/hex-ungu.jpg')}
+.mode-2 .bg,.mode-4 .bg{background-image:url('img/hex-biru.jpg')}
+.mode::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 20%,rgba(10,18,32,.95) 90%)}
+.mode .figur{position:absolute;right:6px;top:6px;height:72%;z-index:1}
+.mode-isi{position:relative;z-index:2;padding:14px;width:100%}
+.mode h3{font-size:1.35rem;font-weight:900;text-transform:uppercase;margin-bottom:4px}
+.mode p{color:#c3d1ea;font-size:.78rem;max-width:72%;line-height:1.4}
+.mode .cta{display:inline-block;margin-top:8px;background:var(--yellow);color:#111;font-weight:800;padding:6px 11px;border-radius:9px;font-size:.76rem}
+.mode.tutup{filter:grayscale(1);opacity:.6;cursor:not-allowed}
+.mode.tutup:hover{transform:none;border-color:var(--line)}
+.mode .label-close{position:absolute;top:10px;left:10px;z-index:3;background:var(--red);color:#fff;font-weight:900;font-size:.68rem;padding:4px 9px;border-radius:7px}
+
+/* LAGA TERDEKAT (ala My Matches) */
+.laga-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.laga-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;background:var(--bg);border-radius:10px;margin-bottom:6px;font-weight:700;font-size:.9rem}
+.laga-row:last-child{margin-bottom:0}
+.laga-row .vs{font-size:.7rem;color:var(--muted);font-weight:900;padding:0 6px}
+
+/* FORM & PANEL */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.judul{font-size:1.25rem;font-weight:900;text-transform:uppercase;margin-bottom:12px}
+.judul span{color:var(--cyan)}
+.sub{margin:18px 0 8px;color:var(--cyan);font-size:.8rem;text-transform:uppercase;letter-spacing:.6px;font-weight:900}
+.field{margin-bottom:12px}
+.field label{display:block;margin-bottom:6px;font-size:.84rem;color:var(--muted)}
 input[type=text],input[type=tel],input[type=password],input[type=datetime-local],input[type=number],select{width:100%;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:1rem;outline:none}
-input:focus,select:focus{border-color:var(--orange)}
+input:focus,select:focus{border-color:var(--blue)}
 .bet-grid,.pay-grid{display:grid;gap:10px}
-.bet-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.bet-grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .pay-grid{grid-template-columns:1fr 1fr}
-.opt{background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--text);font-weight:800;padding:13px 8px;cursor:pointer;text-align:center;transition:.2s}
-.opt:hover{border-color:var(--yellow)}
-.opt.active{background:linear-gradient(90deg,var(--orange),var(--yellow));color:#111;border-color:transparent}
+.opt{background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--text);font-weight:800;padding:12px 8px;cursor:pointer;text-align:center;transition:.2s}
+.opt:hover{border-color:var(--cyan)}
+.opt.active{background:linear-gradient(90deg,var(--blue),var(--cyan));color:#fff;border-color:transparent}
 .pay-option{cursor:pointer}
 .pay-option input{display:none}
-.pay-option span{display:block;text-align:center;padding:15px 8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;font-weight:800}
-.pay-option input:checked+span{border-color:var(--orange);background:rgba(255,122,0,.12);color:var(--yellow)}
-.qris-box{margin-top:16px;padding:20px;text-align:center;background:var(--bg);border:1px dashed var(--orange);border-radius:14px}
+.pay-option span{display:block;text-align:center;padding:14px 8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;font-weight:800}
+.pay-option input:checked+span{border-color:var(--blue);background:rgba(30,144,255,.15);color:var(--cyan)}
+.qris-box{margin-top:14px;padding:18px;text-align:center;background:var(--bg);border:1px dashed var(--blue);border-radius:14px}
 .qris-box img{max-width:220px;width:100%;border-radius:12px;background:#fff;padding:8px}
-.qris-box p{color:var(--muted);margin-bottom:10px;font-size:.9rem}
-.summary{margin-top:22px;padding:16px;background:var(--bg);border-radius:14px;border-left:4px solid var(--yellow);line-height:1.8;font-size:.95rem}
+.qris-box p{color:var(--muted);margin-bottom:10px;font-size:.88rem}
+.summary{margin-top:18px;padding:14px;background:var(--bg);border-radius:14px;border-left:4px solid var(--cyan);line-height:1.8;font-size:.9rem}
 .summary:empty{display:none}
 .form-wrap{max-width:620px;margin:0 auto}
-.msg{color:var(--muted);font-size:.9rem;margin-top:10px}
-.msg.err{color:#ffb3b3;background:#3a1212;border:1px solid var(--red);padding:10px 14px;border-radius:12px}
-.msg.ok{color:var(--green);background:rgba(56,210,122,.1);border:1px solid var(--green);padding:10px 14px;border-radius:12px}
+.msg{color:var(--muted);font-size:.88rem;margin-top:10px}
+.msg.err{color:#fecaca;background:#3b1220;border:1px solid var(--red);padding:10px 14px;border-radius:12px}
+.msg.ok{color:#bbf7d0;background:rgba(34,197,94,.12);border:1px solid var(--green);padding:10px 14px;border-radius:12px}
 .msg:empty{display:none}
 .kode-wrap{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.kode{font-family:monospace;font-weight:900;letter-spacing:2px;padding:8px 12px;border:1px dashed var(--yellow);border-radius:10px;color:var(--yellow)}
-.mode-toggle{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.mt-btn{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--text);font-weight:800}
-.mt-btn .st-open{color:var(--green)}
-.mt-btn .st-close{color:var(--red)}
+.kode{font-family:monospace;font-weight:900;letter-spacing:2px;padding:7px 11px;border:1px dashed var(--yellow);border-radius:10px;color:var(--yellow)}
 
 /* MODAL & TOAST */
-.overlay{position:fixed;inset:0;background:rgba(5,5,10,.75);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
-.modal{background:var(--panel);border:1px solid var(--orange);border-radius:20px;padding:26px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(255,122,0,.25);text-align:center}
-.modal .ikon{font-size:2.4rem;margin-bottom:8px}
-.modal h3{font-size:1.25rem;font-weight:900;text-transform:uppercase;font-style:italic;margin-bottom:8px}
-.modal p{color:var(--muted);font-size:.95rem;line-height:1.5}
-.modal .aksi{display:flex;gap:10px;margin-top:20px}
+.overlay{position:fixed;inset:0;background:rgba(10,18,32,.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal{background:var(--panel);border:1px solid var(--blue);border-radius:18px;padding:24px;max-width:360px;width:100%;text-align:center}
+.modal .ikon{width:44px;height:44px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-weight:900;background:var(--panel2);color:var(--cyan)}
+.modal h3{font-size:1.1rem;font-weight:900;text-transform:uppercase;margin-bottom:8px}
+.modal p{color:var(--muted);font-size:.92rem;line-height:1.5}
+.modal .aksi{display:flex;gap:10px;margin-top:18px}
 .modal .aksi button{flex:1}
-.toast-wrap{position:fixed;top:18px;right:18px;z-index:120;display:flex;flex-direction:column;gap:10px;max-width:340px}
-.toast{background:var(--panel);border-left:4px solid var(--yellow);border-radius:12px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:.92rem;animation:masuk .25s ease}
+.toast-wrap{position:fixed;top:78px;right:16px;z-index:120;display:flex;flex-direction:column;gap:10px;max-width:320px}
+.toast{background:var(--panel2);border-left:4px solid var(--cyan);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:.88rem;animation:masuk .25s ease}
 .toast.ok{border-color:var(--green)}
 .toast.err{border-color:var(--red)}
 @keyframes masuk{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
 
-/* RUANG TUNGGU */
-.progress{height:14px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line);margin:14px 0}
-.progress div{height:100%;background:linear-gradient(90deg,var(--orange),var(--yellow));box-shadow:0 0 14px var(--orange);transition:width .4s}
-.tim-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}
-.tim{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative;overflow:hidden}
-.tim::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
-.tim.saya{border-color:var(--yellow)}
-.tim.saya::before{background:var(--yellow)}
-.tim-no{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--panel2);font-weight:900;color:var(--orange);flex-shrink:0}
+/* RUANG TUNGGU & TIM */
+.progress{height:12px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line);margin:12px 0}
+.progress div{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 12px var(--blue);transition:width .4s}
+.tim-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:8px}
+.tim{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;position:relative}
+.tim.saya{border-color:var(--cyan)}
+.tim-no{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--panel2);font-weight:900;color:var(--cyan);flex-shrink:0}
 .tim small{color:var(--muted)}
-.badge{display:inline-block;padding:3px 9px;border-radius:6px;font-size:.7rem;font-weight:900;background:var(--yellow);color:#111;margin-left:6px;vertical-align:middle}
+.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:.66rem;font-weight:900;background:var(--cyan);color:#06121c;margin-left:6px;vertical-align:middle}
 
-/* JADWAL LAGA */
-.grup-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 8px;flex-wrap:wrap}
-.grup-head h4{font-size:.95rem;font-weight:900;text-transform:uppercase;color:var(--orange);letter-spacing:.8px}
-.match-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:10px}
-.st{display:inline-block;padding:4px 10px;border-radius:6px;font-size:.7rem;font-weight:900;letter-spacing:.5px;text-transform:uppercase;background:var(--panel2);color:var(--muted);white-space:nowrap}
-.st.tunggu{background:var(--blue);color:#06121c}
-.st.open{background:var(--green);color:#06140c;animation:kedip 1.2s infinite}
+/* MATCH & STATUS */
+.grup-head{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px}
+.grup-head h4{font-size:.82rem;font-weight:900;text-transform:uppercase;color:var(--cyan);letter-spacing:.6px}
+.match-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:8px}
+.st{display:inline-block;padding:4px 9px;border-radius:6px;font-size:.64rem;font-weight:900;letter-spacing:.5px;text-transform:uppercase;background:var(--panel2);color:var(--muted);white-space:nowrap}
+.st.tunggu{background:var(--blue);color:#fff}
+.st.open{background:var(--green);color:#052e16;animation:kedip 1.2s infinite}
 .st.tutup{background:var(--red);color:#fff}
 .st.selesai{background:var(--yellow);color:#111}
 .st.bayar{background:var(--orange);color:#111}
 @keyframes kedip{50%{opacity:.55}}
+.match{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;position:relative}
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.mhead small{color:var(--muted);font-size:.78rem;font-weight:800;text-transform:uppercase}
-.room-box{margin-top:10px;padding:12px;border-radius:12px;background:rgba(56,210,122,.08);border:1px dashed var(--green);font-size:.9rem;line-height:1.7}
-.room-box b{color:var(--green);font-variant-numeric:tabular-nums}
+.mhead small{color:var(--muted);font-size:.72rem;font-weight:800;text-transform:uppercase}
+.slot{padding:9px 12px;border-radius:10px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-weight:700;font-size:.9rem}
+.slot.menang{border:1px solid var(--green);color:#86efac}
+.slot.kalah{opacity:.55}
+.slot.kosong{color:var(--muted);font-weight:400;font-style:italic}
+.slot .no{color:var(--cyan);font-weight:900}
+.waktu{font-size:.8rem;color:var(--muted);margin-top:8px}
+.hitung-kecil{font-size:.95rem;font-weight:900;color:var(--cyan);font-variant-numeric:tabular-nums}
+.room-box{margin-top:10px;padding:12px;border-radius:12px;background:rgba(34,197,94,.1);border:1px dashed var(--green);font-size:.86rem;line-height:1.7}
+.room-box b{color:#86efac;font-variant-numeric:tabular-nums}
 .room-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0}
-.salin-btn{padding:5px 12px;font-size:.78rem;font-weight:900;border-radius:8px;background:var(--green);color:#06140c;white-space:nowrap}
-.salin-btn.sudah{background:var(--panel2);color:var(--green);border:1px solid var(--green)}
-.room-info{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:.88rem;line-height:1.7}
-.room-info b{color:var(--yellow);font-variant-numeric:tabular-nums}
-.hitung-kecil{font-size:1rem;font-weight:900;color:var(--orange);font-variant-numeric:tabular-nums}
-
-/* LABEL WIN / ELIMINASI */
-.tag{display:inline-block;font-size:.7rem;font-weight:900;padding:2px 8px;border-radius:6px;margin-left:6px;text-transform:uppercase;vertical-align:middle}
-.tag.win{background:var(--green);color:#06140c}
+.salin-btn{padding:5px 12px;font-size:.74rem;font-weight:900;border-radius:8px;background:var(--green);color:#052e16;white-space:nowrap}
+.salin-btn.sudah{background:var(--panel2);color:#86efac;border:1px solid var(--green)}
+.tag{display:inline-block;font-size:.62rem;font-weight:900;padding:2px 7px;border-radius:6px;margin-left:6px;text-transform:uppercase;vertical-align:middle}
+.tag.win{background:var(--green);color:#052e16}
 .tag.elim{background:var(--red);color:#fff}
 
-/* BRACKET & JUARA */
-.bracket{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:26px;overflow-x:auto;padding-bottom:12px}
-.kolom h3{color:var(--orange);text-transform:uppercase;font-size:.85rem;margin-bottom:14px;text-align:center;letter-spacing:1px;font-weight:900}
-.match{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:18px;position:relative}
-.match::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;background:var(--orange);border-radius:3px}
-.slot{padding:10px 12px;border-radius:10px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-weight:800;font-size:.95rem}
-.slot.menang{border:1px solid var(--green);color:var(--green)}
-.slot.kalah{opacity:.6}
-.slot.kosong{color:var(--muted);font-weight:400;font-style:italic}
-.slot .no{color:var(--orange);font-weight:900}
-.waktu{font-size:.85rem;color:var(--muted);margin-top:8px}
-.juara-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:24px}
+/* BRACKET (garis penghubung) */
+.bracket{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:28px;overflow-x:auto;padding:4px 4px 14px}
+.kolom h3{color:var(--cyan);text-transform:uppercase;font-size:.76rem;margin-bottom:12px;text-align:center;letter-spacing:1px;font-weight:900}
+.kolom .match{box-shadow:0 0 0 1px rgba(56,189,248,.08)}
+.kolom .match::after{content:"";position:absolute;right:-16px;top:50%;width:14px;height:2px;background:var(--blue);box-shadow:0 0 8px var(--blue)}
+.kolom:last-child .match::after{display:none}
+.juara-grid{margin-top:20px}
 .jcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;position:relative;overflow:hidden}
-.jcard::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--line)}
-.jcard small{display:block;color:var(--muted);font-size:.78rem;font-weight:900;text-transform:uppercase;letter-spacing:.8px}
-.jcard b{display:block;font-size:1.25rem;font-weight:900;margin:8px 0 4px;word-break:break-word}
-.jcard span{color:var(--muted);font-size:.88rem}
-.jcard.j2::before{background:#c0c0cc}
-.jcard.j3{border-color:var(--orange)}
-.jcard.j3::before{background:var(--orange)}
-.jcard.j3 b{color:var(--orange)}
+.jcard::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--orange)}
+.jcard small{display:block;color:var(--muted);font-size:.72rem;font-weight:900;text-transform:uppercase;letter-spacing:.7px}
+.jcard b{display:block;font-size:1.15rem;font-weight:900;margin:8px 0 4px;word-break:break-word;color:var(--orange)}
+.jcard span{color:var(--muted);font-size:.84rem}
 
 /* RULES */
-.rules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.rcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
-.rcard h3{font-size:1rem;font-weight:900;text-transform:uppercase;color:var(--orange);margin-bottom:12px;letter-spacing:.6px}
-.rcard ul{list-style:none;display:grid;gap:8px}
-.rcard li{font-size:.92rem;line-height:1.5;color:#dcdce6;padding-left:2px}
+.rules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.rcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.rcard h3{font-size:.9rem;font-weight:900;text-transform:uppercase;color:var(--cyan);margin-bottom:10px}
+.rcard ul{list-style:none;display:grid;gap:7px}
+.rcard li{font-size:.86rem;line-height:1.5;color:#d6e2f7}
 .rwarn{border-color:var(--red);background:rgba(255,61,61,.08)}
-.rwarn h3{color:var(--red)}
+.rwarn h3{color:#fca5a5}
 .rcard.full{grid-column:1/-1}
 
-/* ADMIN */
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:.9rem}
-th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-th{color:var(--muted);font-weight:800;font-size:.78rem;text-transform:uppercase}
-.match-admin{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
-.match-admin .head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;font-weight:800;align-items:center}
-.trow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-weight:700}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+/* ADMIN (terang & sederhana) */
+.admin-page{background:#eef3fa;color:#1f2a44;border-radius:18px;padding:16px}
+.admin-page .panel{background:#fff;border:1px solid #dfe7f3;color:#1f2a44;border-radius:16px;padding:18px;margin-bottom:14px}
+.admin-page .judul{color:#1f2a44;font-size:1.05rem}
+.admin-page .judul span{color:#1e6fd9}
+.admin-page .msg{color:#5b6b86}
+.admin-page .sub{color:#1e6fd9}
+.admin-page input[type=text],.admin-page input[type=password],.admin-page input[type=datetime-local],.admin-page input[type=number],.admin-page select{background:#f8fbff;border:1px solid #cdd9ea;color:#1f2a44}
+.admin-page .btn{box-shadow:none}
+.admin-page .btn-ghost{color:#1f2a44;border-color:#cdd9ea;background:#fff}
+.admin-page .btn-danger{background:#e53935}
+.admin-page .st{background:#e6eefb;color:#1e6fd9}
+.admin-page .st.bayar{background:#ffe7c2;color:#9a4a00}
+.admin-page .st.selesai{background:#fff1b8;color:#7a5a00}
+.admin-page .st.open{background:#c9f5d9;color:#14642d}
+.admin-page table th{color:#5b6b86}
+.admin-page th,.admin-page td{border-bottom:1px solid #e6edf7;color:#1f2a44}
+.admin-page .kode{background:#fff8dd;border-color:#e7c64c;color:#8a6a00}
+.admin-page .trow{background:#f8fbff;border:1px solid #dfe7f3;color:#1f2a44}
+.admin-page .match-admin{background:#f8fbff;border:1px solid #dfe7f3;border-radius:14px;padding:12px;margin-bottom:12px}
+.mode-admin{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mode-admin button{padding:14px;border-radius:12px;font-weight:800;border:1px solid #cdd9ea;background:#fff;color:#1f2a44;display:flex;justify-content:space-between;align-items:center}
+.mode-admin .open{color:#14642d}
+.mode-admin .close{color:#b91c1c}
+.admin-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;color:#5b6b86;font-size:.88rem}
+.admin-bar b{color:#14642d}
 .row-inline{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
-.row-inline .field{flex:1;min-width:220px;margin:0}
-.admin-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;color:var(--muted);font-size:.9rem}
-.admin-bar b{color:var(--green)}
+.row-inline .field{flex:1;min-width:200px;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .aksi-sel{display:flex;gap:6px;flex-wrap:wrap}
+.match-admin .head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-weight:800;align-items:center}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-radius:10px;padding:9px 11px;margin-bottom:6px;font-weight:700}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:10px 8px;text-align:left;vertical-align:middle}
+th{font-weight:800;font-size:.72rem;text-transform:uppercase}
+.form-pass{margin-top:14px;padding-top:14px;border-top:1px solid #e6edf7}
 
-#statusBox{margin:16px 32px 0;padding:12px 16px;border-radius:14px;background:#3a1212;border:1px solid var(--red);color:#ffb3b3;font-size:.88rem;word-break:break-word;line-height:1.5}
+#statusBox{margin:14px 20px 0;padding:12px 16px;border-radius:14px;background:#3b1220;border:1px solid var(--red);color:#fecaca;font-size:.88rem;word-break:break-word;line-height:1.5}
 #statusBox.hidden{display:none}
 #statusBox button{margin-top:8px}
-footer{text-align:center;padding:30px 20px 10px;color:var(--muted);font-size:.8rem}
+footer{text-align:center;padding:24px 20px 8px;color:var(--muted);font-size:.76rem}
 
 /* HP */
 @media(max-width:860px){
   .sidebar{display:none}
-  .main{margin-left:0;padding-bottom:86px}
-  .hero,.stats,.blok,.section,#statusBox{margin-left:16px;margin-right:16px}
-  .section{padding-left:0;padding-right:0}
+  .main{margin-left:0}
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:rgba(10,18,32,.97);border-top:1px solid var(--line);z-index:30;padding:8px 4px 10px;justify-content:space-around;backdrop-filter:blur(8px)}
+  .bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:.66rem;font-weight:800;text-decoration:none;cursor:pointer;padding:4px 0}
+  .bottomnav a.aktif{color:var(--cyan)}
+  .bottomnav a.aktif svg{filter:drop-shadow(0 0 6px rgba(56,189,248,.6))}
+  .topbar{padding:12px 16px}
+  .wrap{padding:14px 16px 24px}
+  .hero-teks{max-width:70%}
+  .hero .karakter{height:85%}
+  .mode-grid{grid-template-columns:1fr 1fr}
+  .mode{height:170px}
   .stats{gap:8px}
-  .stat{padding:12px}
-  .stat b{font-size:1.3rem}
-  .hero-teks{padding:24px}
-  .karakter{height:90%;right:-30px;opacity:.9}
-  .jadwal-box{padding:16px}
-  .hitung{gap:6px}
-  .hitung b{font-size:1.5rem}
-  .hitung div{padding:10px 2px}
-  .mode-grid{grid-template-columns:1fr}
-  .mode{height:220px}
-  .mode p{max-width:90%}
-  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,16,.96);border-top:1px solid var(--line);z-index:30;padding:8px 4px 10px;justify-content:space-around;backdrop-filter:blur(8px)}
-  .bottomnav a{flex:1;text-align:center;color:var(--muted);font-size:.66rem;font-weight:800;text-decoration:none;cursor:pointer;padding:6px 0}
-  .bottomnav a .ic{display:block;font-size:1.2rem;margin-bottom:2px}
-  .bottomnav a.aktif{color:var(--yellow)}
-  .bracket{grid-auto-columns:minmax(270px,85vw)}
+  .stat b{font-size:1.2rem}
+  .hitung b{font-size:1.4rem}
+  .bracket{grid-auto-columns:minmax(260px,85vw)}
   .pay-grid{grid-template-columns:1fr}
   .grid2{grid-template-columns:1fr}
-  .toast-wrap{left:14px;right:14px;max-width:none}
+  .toast-wrap{left:14px;right:14px;max-width:none;top:70px}
 }
 </style>
 </head>
@@ -277,94 +294,105 @@ footer{text-align:center;padding:30px 20px 10px;color:var(--muted);font-size:.8r
 <div class="app">
 
   <aside class="sidebar">
-    <div class="logo"><div class="logo-ic">🔥</div><div>FAST TOUR<br><b>FREE FIRE</b></div></div>
+    <div class="logo"><div class="logo-ic">FT</div><div>FAST TOUR<br><b>FREE FIRE</b></div></div>
     <nav class="menu">
-      <a data-go="home" class="aktif"><span class="ic">🏠</span>Beranda</a>
-      <a data-go="tunggu"><span class="ic">⏳</span>Ruang Tunggu</a>
-      <a data-go="bracket"><span class="ic">🏆</span>Bracket</a>
-      <a data-go="rules"><span class="ic">📜</span>Rules</a>
-      <a data-go="admin"><span class="ic">🛡️</span>Admin</a>
+      <a data-go="home" class="aktif"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</a>
+      <a data-go="tunggu"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ruang Tunggu</a>
+      <a data-go="bracket"><svg class="ic" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Bracket</a>
+      <a data-go="rules"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4h10"/></svg>Rules</a>
     </nav>
     <div class="side-foot">Tim terdaftar<strong id="sideJumlah">0 / 8</strong></div>
   </aside>
 
   <main class="main">
+    <header class="topbar">
+      <div class="logo"><div class="logo-ic">FT</div><div>FAST TOUR <b>FREE FIRE</b></div></div>
+      <div class="top-aksi">
+        <button class="ikon-bulat" data-go="admin" title="Admin" id="btnAdminTop">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        </button>
+        <button class="ikon-bulat" id="btnBell" title="Notifikasi">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>
+          <span class="dot hidden" id="dotNotif"></span>
+        </button>
+      </div>
+    </header>
+
     <div id="statusBox" class="hidden"></div>
 
     <!-- BERANDA -->
     <div id="page-home" class="page active">
-      <section class="hero">
-        <div class="hero-teks">
-          <span class="hero-tag">Turnamen Aktif</span>
-          <h1>Fast Tour<br><span>Free Fire</span></h1>
-          <p>Pilih mode, daftar, pasang taruhan, dan masuk turnamen. Tim dikocok otomatis saat pendaftaran penuh.</p>
-          <button class="btn" data-go="tunggu">Lihat Ruang Tunggu →</button>
-        </div>
-        <img class="karakter" src="img/karakter.png" alt="" onerror="this.remove()">
-      </section>
+      <div class="wrap">
+        <section class="hero">
+          <div class="hero-img"></div>
+          <div class="hero-teks">
+            <span class="tag-live">TURNAMEN AKTIF</span>
+            <h1>Fast Tour <span>Free Fire</span></h1>
+            <div class="hitung-hero" id="heroJadwal">Belum dijadwalkan</div>
+            <button class="btn" data-go="tunggu">Lihat Ruang Tunggu</button>
+          </div>
+          <img class="karakter" src="img/karakter.png" alt="" onerror="this.remove()">
+        </section>
 
-      <section class="stats">
-        <div class="stat"><small>Tim Terdaftar</small><b class="o" id="statTim">0</b></div>
-        <div class="stat"><small>Slot Tersisa</small><b class="y" id="statSisa">8</b></div>
-        <div class="stat"><small>Status</small><b class="g" id="statStatus">Buka</b></div>
-      </section>
+        <section class="stats">
+          <div class="stat"><small>Tim Terdaftar</small><b class="o" id="statTim">0</b></div>
+          <div class="stat"><small>Slot Tersisa</small><b class="y" id="statSisa">8</b></div>
+          <div class="stat"><small>Status</small><b class="g" id="statStatus">Buka</b></div>
+        </section>
 
-      <div class="blok">
+        <div class="judul-blok">Jadwal Turnamen</div>
         <div class="jadwal-box" id="jadwalBeranda"></div>
-      </div>
 
-      <section class="section">
-        <div class="section-head"><h2>Pilih <span>Mode</span></h2></div>
+        <div class="judul-blok">Laga Terdekat <small data-go="bracket" style="cursor:pointer">Lihat semua</small></div>
+        <div class="laga-card" id="homeMatches"></div>
+
+        <div class="judul-blok">Pilih Mode <small>Klik untuk mendaftar</small></div>
         <div class="mode-grid" id="modeGrid">
           <div class="mode mode-1" data-mode="1vs1">
             <div class="bg"></div>
             <img class="figur" src="img/karakter.png" alt="" onerror="this.remove()">
             <div class="mode-isi">
-              <span class="badge-mode">SOLO</span>
               <h3>1 VS 1</h3>
-              <p>Duel satu lawan satu. Murni skill, tanpa tim.</p>
-              <span class="cta">Daftar Sekarang →</span>
+              <p>Duel satu lawan satu. Murni skill.</p>
+              <span class="cta">Daftar Sekarang</span>
             </div>
           </div>
           <div class="mode mode-2" data-mode="2vs2">
             <div class="bg"></div>
             <img class="figur" src="img/karakter.png" alt="" onerror="this.remove()">
             <div class="mode-isi">
-              <span class="badge-mode">DUO</span>
               <h3>2 VS 2</h3>
-              <p>Bawa partnermu dan kalahkan dua lawan sekaligus.</p>
-              <span class="cta">Daftar Sekarang →</span>
+              <p>Bawa partnermu, kalahkan dua lawan.</p>
+              <span class="cta">Daftar Sekarang</span>
             </div>
           </div>
           <div class="mode mode-3" data-mode="3vs3">
             <div class="bg"></div>
             <img class="figur" src="img/karakter.png" alt="" onerror="this.remove()">
             <div class="mode-isi">
-              <span class="badge-mode">TRIO</span>
               <h3>3 VS 3</h3>
-              <p>Tim tiga orang, saling melindungi di setiap pertarungan.</p>
-              <span class="cta">Daftar Sekarang →</span>
+              <p>Tim tiga orang, saling melindungi.</p>
+              <span class="cta">Daftar Sekarang</span>
             </div>
           </div>
           <div class="mode mode-4" data-mode="4vs4">
             <div class="bg"></div>
             <img class="figur" src="img/karakter.png" alt="" onerror="this.remove()">
             <div class="mode-isi">
-              <span class="badge-mode">SQUAD</span>
               <h3>4 VS 4</h3>
-              <p>Squad penuh empat pemain. Strategi tim jadi kunci.</p>
-              <span class="cta">Daftar Sekarang →</span>
+              <p>Squad penuh empat pemain.</p>
+              <span class="cta">Daftar Sekarang</span>
             </div>
           </div>
         </div>
-      </section>
-      <footer>© 2026 Fast Tour Free Fire</footer>
+        <footer>© 2026 Fast Tour Free Fire</footer>
+      </div>
     </div>
 
     <!-- PENDAFTARAN -->
     <div id="page-daftar" class="page">
-      <section class="section">
-        <div class="form-wrap panel">
+      <div class="wrap">
+        <div class="panel form-wrap">
           <h2 class="judul" id="judulDaftar">Pendaftaran</h2>
           <form id="formDaftar" novalidate>
             <h3 class="sub">Data Player 1</h3>
@@ -377,18 +405,18 @@ footer{text-align:center;padding:30px 20px 10px;color:var(--muted);font-size:.8r
 
             <h3 class="sub">Metode Pembayaran</h3>
             <div class="pay-grid">
-              <label class="pay-option"><input type="radio" name="bayar" value="Cash" checked><span>💵 Cash</span></label>
-              <label class="pay-option"><input type="radio" name="bayar" value="QRIS"><span>📱 QRIS All Payment</span></label>
+              <label class="pay-option"><input type="radio" name="bayar" value="Cash" checked><span>Cash</span></label>
+              <label class="pay-option"><input type="radio" name="bayar" value="QRIS"><span>QRIS</span></label>
             </div>
 
-            <div id="kodeBox" class="field" style="margin-top:16px">
+            <div id="kodeBox" class="field" style="margin-top:14px">
               <label for="kodeCash">Kode verifikasi dari admin</label>
               <input type="text" id="kodeCash" placeholder="Contoh: AB12CD" autocomplete="off">
             </div>
 
             <div id="qrisBox" class="qris-box hidden">
               <p>Scan QRIS berikut untuk membayar</p>
-              <img id="qrisImg" alt="QRIS All Payment">
+              <img id="qrisImg" alt="QRIS">
               <p id="qrisNote" class="hidden" style="color:var(--yellow)">QRIS belum tersedia. Letakkan qris.png di folder yang sama.</p>
             </div>
 
@@ -396,17 +424,17 @@ footer{text-align:center;padding:30px 20px 10px;color:var(--muted);font-size:.8r
             <div id="formMsg" class="msg"></div>
             <button type="submit" id="btnDaftar" class="btn btn-block">Daftar & Masuk Ruang Tunggu</button>
           </form>
-          <button class="btn btn-ghost btn-block" data-go="home">← Kembali</button>
+          <button class="btn btn-ghost btn-block" data-go="home">Kembali</button>
         </div>
-      </section>
+      </div>
     </div>
 
     <!-- RUANG TUNGGU -->
     <div id="page-tunggu" class="page">
-      <section class="section">
+      <div class="wrap">
         <div class="panel">
           <h2 class="judul">Ruang <span>Tunggu</span></h2>
-          <div class="jadwal-box" id="jadwalTunggu" style="margin:14px 0"></div>
+          <div class="jadwal-box" id="jadwalTunggu"></div>
           <p id="tungguInfo" class="msg"></p>
           <div class="progress"><div id="progressBar" style="width:0%"></div></div>
           <div id="tungguAksi"></div>
@@ -415,22 +443,22 @@ footer{text-align:center;padding:30px 20px 10px;color:var(--muted);font-size:.8r
           <h3 class="sub">Jadwal Laga</h3>
           <div id="listMatch"></div>
         </div>
-      </section>
+      </div>
     </div>
 
     <!-- BRACKET -->
     <div id="page-bracket" class="page">
-      <section class="section">
+      <div class="wrap">
         <h2 class="judul">Bracket <span>Turnamen</span></h2>
         <div id="bracketWrap"></div>
-      </section>
+      </div>
     </div>
 
     <!-- RULES -->
     <div id="page-rules" class="page">
-      <section class="section">
-        <h2 class="judul">📑 Rules <span>FT CS</span></h2>
-        <p class="msg" style="margin-bottom:18px">⚠️ <b style="color:var(--yellow)">INGAT: BEDA ADMIN BEDA RULES!</b></p>
+      <div class="wrap">
+        <h2 class="judul">Rules <span>FT CS</span></h2>
+        <p class="msg" style="margin-bottom:14px"><b style="color:var(--yellow)">INGAT: BEDA ADMIN BEDA RULES!</b></p>
         <div class="rules-grid">
 
           <div class="rcard rwarn">
@@ -549,24 +577,23 @@ footer{text-align:center;padding:30px 20px 10px;color:var(--muted);font-size:.8r
           </div>
 
         </div>
-      </section>
+      </div>
     </div>
 
     <!-- ADMIN -->
     <div id="page-admin" class="page">
-      <section class="section">
-        <div id="adminWrap"></div>
-      </section>
+      <div class="wrap">
+        <div class="admin-page"><div id="adminWrap"></div></div>
+      </div>
     </div>
   </main>
 </div>
 
 <nav class="bottomnav">
-  <a data-go="home" class="aktif"><span class="ic">🏠</span>Beranda</a>
-  <a data-go="tunggu"><span class="ic">⏳</span>Tunggu</a>
-  <a data-go="bracket"><span class="ic">🏆</span>Bracket</a>
-  <a data-go="rules"><span class="ic">📜</span>Rules</a>
-  <a data-go="admin"><span class="ic">🛡️</span>Admin</a>
+  <a data-go="home" class="aktif"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</a>
+  <a data-go="tunggu"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Tunggu</a>
+  <a data-go="bracket"><svg class="ic" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Bracket</a>
+  <a data-go="rules"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4h10"/></svg>Rules</a>
 </nav>
 
 <div class="toast-wrap" id="toastWrap"></div>
@@ -581,7 +608,6 @@ const CONFIG = {
   QRIS_SRC: 'qris.png',
   PASSWORD_ADMIN: 'admin123', // dipakai hanya jika password belum pernah diganti
   DURASI_JOIN_DEFAULT: 10,    // menit
-  // juara2: null berarti hanya Juara 1 yang ditampilkan dan mendapat hadiah
   HADIAH: {
     4: { juara1: 10000, juara2: 5000 },
     6: { juara1: 15000, juara2: null },
@@ -589,11 +615,8 @@ const CONFIG = {
   }
 };
 
-// Jumlah pemain per tim sesuai mode
 const JUMLAH = { '1vs1': 1, '2vs2': 2, '3vs3': 3, '4vs4': 4 };
 const LABEL_MODE = { '1vs1': '1 VS 1', '2vs2': '2 VS 2', '3vs3': '3 VS 3', '4vs4': '4 VS 4' };
-
-// Jumlah tim sesuai format yang dipilih admin (4, 6, atau 8)
 const maxTim = () => db.format;
 
 // ===== UTILITAS =====
@@ -601,13 +624,12 @@ const rupiah = n => 'Rp ' + Number(n).toLocaleString('id-ID');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
 const v = id => $(id).value.trim();
-// Nama tim: pemain pertama + pemain lain (dipisah '|' di kolom nama2)
 const namaTim = t => [t.nama1, ...(t.nama2 || '').split('|')].filter(Boolean).join(' & ');
-// Pendaftaran yang belum dikonfirmasi pembayarannya
 const aktif = t => !(t.bayar || '').includes('menunggu');
 const timAktif = () => db.tim.filter(aktif);
 const cariTim = id => db.tim.find(t => t.id === id);
 const cariMatch = id => db.bracket.find(m => m.id === id);
+const namaSlot = id => { const t = cariTim(id); return t ? namaTim(t) : 'Menunggu'; };
 const acakArray = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const URUT_MATCH = ['R1-1', 'R1-2', 'R1-3', 'QF-1', 'QF-2', 'QF-3', 'QF-4', 'SF-1', 'SF-2', 'F'];
 const TAHAP = ['Fase Grup', 'Perempat Final', 'Semifinal', 'Final'];
@@ -624,7 +646,6 @@ const fmtSisa = ms => {
   return `${dua(Math.floor(s / 3600))}:${dua(Math.floor(s % 3600 / 60))}:${dua(s % 60)}`;
 };
 
-// Enkripsi password (SHA-256). Jika browser tidak mendukung, disimpan biasa.
 async function hashPw(s) {
   if (!globalThis.crypto || !crypto.subtle) return 'p:' + s;
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
@@ -635,7 +656,7 @@ async function cekPass(s) {
   return db.passHash ? h === db.passHash : s === CONFIG.PASSWORD_ADMIN;
 }
 
-// ===== SALIN KE CLIPBOARD =====
+// ===== SALIN =====
 async function salinTeks(teks, btn) {
   try {
     if (navigator.clipboard && window.isSecureContext) {
@@ -676,7 +697,7 @@ function tanya(judul, pesan, labelYa = 'Ya, lanjutkan', bahaya = false) {
     ov.className = 'overlay';
     ov.innerHTML = `
       <div class="modal">
-        <div class="ikon">${bahaya ? '⚠️' : '🔥'}</div>
+        <div class="ikon">${bahaya ? '!' : '?'}</div>
         <h3>${esc(judul)}</h3>
         <p>${esc(pesan)}</p>
         <div class="aksi">
@@ -708,7 +729,6 @@ function setFormMsg(teks, ok = false) {
 window.addEventListener('error', e => tampilError('Error script: ' + e.message));
 window.addEventListener('unhandledrejection', e => tampilError('Error: ' + pesanError(e.reason)));
 
-// Satu penangan klik untuk semua tombol salin
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-salin]');
   if (b) salinTeks(b.dataset.salin, b);
@@ -722,7 +742,8 @@ const sb = (typeof supabase !== 'undefined') ? supabase.createClient(CONFIG.SUPA
 let db = { tim: [], bracket: [], mulai: '', mvp: '', format: 8, passHash: '', kodeCash: [], modeTutup: [] };
 let mode = '1vs1', taruhan = CONFIG.BETS[0], halamanAktif = 'home';
 let adminOk = sessionStorage.getItem('ff_admin') === '1';
-let menungguBayar = null; // id tim QRIS yang belum dikonfirmasi
+let menungguBayar = null;
+let formPassTerbuka = false;
 
 // ===== DATABASE =====
 async function muatData() {
@@ -765,13 +786,19 @@ function render() {
   updateBeranda();
   renderMode();
   renderJadwal();
+  renderHome();
   if (halamanAktif === 'tunggu') renderTunggu();
   if (halamanAktif === 'bracket') renderBracket();
   if (halamanAktif === 'admin') renderAdmin();
   if (halamanAktif === 'daftar') renderStatusBayar();
+  updateNavAktif();
 }
 
-// Tampilkan label CLOSE pada mode yang ditutup admin
+// Tombol Admin di kanan atas ikut menyala saat halaman Admin dibuka
+function updateNavAktif() {
+  $('btnAdminTop').classList.toggle('aktif', halamanAktif === 'admin');
+}
+
 function renderMode() {
   document.querySelectorAll('.mode[data-mode]').forEach(el => {
     const m = el.dataset.mode;
@@ -786,11 +813,19 @@ function renderMode() {
     if (label) label.textContent = tutup ? `${LABEL_MODE[m]} CLOSE` : '';
     if (!tutup && label) label.remove();
     const cta = el.querySelector('.cta');
-    if (cta) cta.textContent = tutup ? 'Pendaftaran Ditutup' : 'Daftar Sekarang →';
+    if (cta) cta.textContent = tutup ? 'Pendaftaran Ditutup' : 'Daftar Sekarang';
   });
 }
 
-// Pindahkan pemain QRIS ke Ruang Tunggu begitu pembayarannya dikonfirmasi admin
+// Laga terdekat di beranda (laga yang belum selesai)
+function renderHome() {
+  const laga = bracketTerurut().filter(m => !m.pemenang && m.team_a && m.team_b).slice(0, 3);
+  $('homeMatches').innerHTML = laga.length
+    ? laga.map(m => `
+        <div class="laga-row"><span>${esc(namaSlot(m.team_a))}</span><span class="vs">VS</span><span>${esc(namaSlot(m.team_b))}</span></div>`).join('')
+    : '<p class="msg" style="margin:0">Belum ada laga. Bracket dibuat otomatis saat tim lengkap.</p>';
+}
+
 function cekMenungguBayar() {
   if (!menungguBayar) return;
   const t = cariTim(menungguBayar);
@@ -815,9 +850,10 @@ function updateBeranda() {
   $('statSisa').textContent = Math.max(0, maxTim() - db.tim.length);
   $('statStatus').textContent = pendaftaranPenuh() ? 'Penuh' : 'Buka';
   $('sideJumlah').textContent = n + ' / ' + maxTim();
+  $('dotNotif').classList.toggle('hidden', !menungguBayar && !db.bracket.length);
 }
 
-// ===== JADWAL TURNAMEN =====
+// ===== JADWAL =====
 function jadwalHtml() {
   if (!db.mulai) {
     return `<div class="jadwal-kosong"><b>Belum dijadwalkan</b>Admin belum menentukan waktu mulai turnamen.</div>`;
@@ -844,11 +880,14 @@ function renderJadwal() {
   const isi = jadwalHtml();
   $('jadwalBeranda').innerHTML = isi;
   $('jadwalTunggu').innerHTML = isi;
+  if (!db.mulai) { $('heroJadwal').textContent = 'Belum dijadwalkan'; return; }
+  const sisa = new Date(db.mulai).getTime() - Date.now();
+  $('heroJadwal').textContent = sisa > 0 ? 'Mulai dalam ' + fmtSisa(sisa) : 'Turnamen sudah dimulai';
 }
 
-// Satu timer untuk semua tampilan yang berubah tiap detik
 setInterval(() => {
   renderJadwal();
+  renderHome();
   if (halamanAktif === 'tunggu') renderTunggu();
   if (halamanAktif === 'bracket') renderBracket();
 }, 1000);
@@ -869,12 +908,17 @@ function statusMatch(m) {
 function tampil(halaman) {
   halamanAktif = halaman;
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + halaman));
-  document.querySelectorAll('[data-go]').forEach(a => a.classList.toggle('aktif', a.dataset.go === halaman));
+  document.querySelectorAll('.menu a[data-go], .bottomnav a[data-go]').forEach(a => a.classList.toggle('aktif', a.dataset.go === halaman));
   render();
   window.scrollTo(0, 0);
 }
 
 document.addEventListener('click', e => {
+  const bell = e.target.closest('#btnBell');
+  if (bell) {
+    const n = db.bracket.length ? 'Bracket sudah dibuat. Cek jadwal laga Anda.' : (menungguBayar ? 'Pendaftaran QRIS menunggu verifikasi admin.' : 'Tidak ada notifikasi baru.');
+    return toast(n, 'ok');
+  }
   const link = e.target.closest('[data-go]');
   if (link) { e.preventDefault(); return tampil(link.dataset.go); }
   const kartu = e.target.closest('.mode[data-mode]');
@@ -896,9 +940,7 @@ function bukaDaftar(m) {
   }
   mode = m;
   taruhan = CONFIG.BETS[0];
-  $('judulDaftar').innerHTML = 'Pendaftaran <span>' + m.replace('vs', ' VS ') + '</span>';
-
-  // Buat kolom nama untuk pemain 2 sampai n
+  $('judulDaftar').innerHTML = 'Pendaftaran <span>' + LABEL_MODE[m] + '</span>';
   const n = JUMLAH[m];
   let html = '';
   for (let i = 2; i <= n; i++) {
@@ -906,7 +948,6 @@ function bukaDaftar(m) {
       <div class="field"><label for="np${i}">Nama Player</label><input type="text" id="np${i}" placeholder="Nama in-game"></div>`;
   }
   $('extraPlayers').innerHTML = html;
-
   $('formDaftar').reset();
   setFormMsg('');
   renderBet();
@@ -944,12 +985,12 @@ function ringkasan() {
   const d = dataForm();
   const n = JUMLAH[mode];
   const daftarNama = d.nama2.split('|');
-  let h = `<strong>Ringkasan Pendaftaran</strong><br>Mode: ${mode.replace('vs', ' VS ')}<br>`;
+  let h = `<strong>Ringkasan Pendaftaran</strong><br>Mode: ${LABEL_MODE[mode]}<br>`;
   for (let i = 1; i <= n; i++) {
     const nm = i === 1 ? d.nama1 : (daftarNama[i - 2] || '');
     h += `Player ${i}: ${esc(nm || '-')}<br>`;
   }
-  h += `Taruhan: ${rupiah(d.taruhan)}<br>Pembayaran: ${d.bayar === 'QRIS' ? 'QRIS All Payment' : 'Cash'}`;
+  h += `Taruhan: ${rupiah(d.taruhan)}<br>Pembayaran: ${d.bayar === 'QRIS' ? 'QRIS' : 'Cash'}`;
   $('summary').innerHTML = h;
   const qris = d.bayar === 'QRIS';
   $('qrisBox').classList.toggle('hidden', !qris);
@@ -962,7 +1003,6 @@ $('qrisImg').onerror = () => { $('qrisImg').style.display = 'none'; $('qrisNote'
 $('formDaftar').addEventListener('input', ringkasan);
 $('formDaftar').addEventListener('change', ringkasan);
 
-// Simpan satu tim ke database (dipakai cash dan QRIS)
 async function insertTim(d, bayar, lunas) {
   const urut = Math.max(0, ...db.tim.map(t => t.urut)) + 1;
   const tim = {
@@ -995,7 +1035,6 @@ $('formDaftar').addEventListener('submit', async e => {
     }
 
     if (d.bayar === 'Cash') {
-      // Cash: wajib kode verifikasi dari admin, dan kode hanya bisa dipakai sekali
       const kode = v('kodeCash').toUpperCase();
       if (!kode) return setFormMsg('Masukkan kode verifikasi dari admin.');
       if (!db.kodeCash.includes(kode)) return setFormMsg('Kode verifikasi salah atau sudah dipakai.');
@@ -1005,7 +1044,7 @@ $('formDaftar').addEventListener('submit', async e => {
       try {
         await insertTim(d, 'Cash', true);
       } catch (err) {
-        await simpanPengaturan('kode_cash', JSON.stringify(db.kodeCash)); // kembalikan kode jika gagal
+        await simpanPengaturan('kode_cash', JSON.stringify(db.kodeCash));
         throw err;
       }
       await muatData();
@@ -1015,7 +1054,6 @@ $('formDaftar').addEventListener('submit', async e => {
       toast('Pendaftaran berhasil!', 'ok');
       tampil('tunggu');
     } else {
-      // QRIS: dicatat sebagai menunggu, lalu menunggu konfirmasi admin
       const tim = await insertTim(d, 'QRIS (menunggu)', false);
       menungguBayar = tim.id;
       await muatData().catch(() => {});
@@ -1030,10 +1068,6 @@ $('formDaftar').addEventListener('submit', async e => {
 });
 
 // ===== PENGOCOKAN & BRACKET =====
-// Format 4 tim: Semifinal 1 (Tim 1 vs 4), Semifinal 2 (Tim 2 vs 3), lalu Final.
-// Format 6 tim: Grup A (1 vs 2), Grup B (3 vs 4), Grup C (5 vs 6).
-//   Semifinal 1: pemenang A vs pemenang B. Semifinal 2: pemenang C (satu tim). Lalu Final.
-// Format 8 tim: Perempat Final (1v8, 4v5, 2v7, 3v6), Semifinal, lalu Final.
 async function buatBracket() {
   const n = maxTim();
   const { data: semua, error: errTim } = await sb.from('tim').select('id,urut,bayar').order('urut');
@@ -1088,7 +1122,6 @@ async function buatBracket() {
   if (error) throw error;
 }
 
-// Set pemenang (win) atau batalkan (null), lalu hitung ulang laga berikutnya
 async function setPemenang(id, teamId) {
   const rows = db.bracket.map(m => ({ ...m }));
   const sumber = rows.find(m => m.id === id);
@@ -1104,8 +1137,6 @@ async function setPemenang(id, teamId) {
   if (error) throw error;
 }
 
-// Simpan jadwal, durasi, ID Room, dan Password Room. Data disimpan di database
-// sehingga langsung terlihat di semua perangkat (sesuai jadwal laga).
 async function simpanMatch(id, isi) {
   const { error } = await sb.from('bracket').update(isi).eq('id', id);
   if (error) throw error;
@@ -1141,20 +1172,18 @@ function slotTim(id, menangId) {
   const t = cariTim(id);
   const menang = menangId === id;
   const kalah = !!menangId && !menang;
-  const tag = menang ? '<span class="tag win">(win)</span>' : kalah ? '<span class="tag elim">(eliminasi)</span>' : '';
+  const tag = menang ? '<span class="tag win">win</span>' : kalah ? '<span class="tag elim">eliminasi</span>' : '';
   const label = t ? `<span><span class="no">Tim ${t.nomor || '-'}</span> · ${esc(namaTim(t))}${tag}</span>` : '<span>-</span>';
   return `<div class="slot${menang ? ' menang' : ''}${kalah ? ' kalah' : ''}">${label}${menang ? '✔' : ''}</div>`;
 }
 
-// ID Room & Password tampil di kartu laga begitu admin mengisinya (di semua perangkat).
-// Saat laga OPEN ROOM, bagian ini juga menampilkan sisa waktu join.
 function kartuMatch(m) {
   const st = statusMatch(m);
   let info = '';
   const idRoom = m.room_id || '';
   const passRoom = m.room_pass || '';
   if (idRoom || passRoom) {
-    info += `<div class="room-box">${st.kode === 'open' ? '🔓 <b>OPEN ROOM</b>' : '🔒 <b>Room sudah disiapkan</b>'}
+    info += `<div class="room-box">${st.kode === 'open' ? '<b>OPEN ROOM</b>' : '<b>Room sudah disiapkan</b>'}
       <div class="room-row">
         <span>ID Room: <b>${idRoom ? esc(idRoom) : 'belum diisi'}</b></span>
         ${idRoom ? tombolSalin(idRoom) : ''}
@@ -1172,16 +1201,16 @@ function kartuMatch(m) {
     <div class="mhead"><small>${esc(m.tahap)} · ${esc(m.id)}</small><span class="st ${st.kode}">${st.teks}</span></div>
     ${slotTim(m.team_a, m.pemenang)}
     ${slotTim(m.team_b, m.pemenang)}
-    <div class="waktu">🕒 ${waktuTampil(m.waktu)}</div>
+    <div class="waktu">${waktuTampil(m.waktu)}</div>
     ${info}
   </div>`;
 }
 
-// Hanya Pemain Terbaik yang ditampilkan (Juara 1 & 2 dikosongkan)
+// Juara ditampilkan di bawah bracket: hanya Pemain Terbaik
 function juaraHtml() {
   return `<div class="juara-grid">
-    <div class="jcard j3" style="grid-column:1/-1">
-      <small>⭐ Pemain Terbaik</small>
+    <div class="jcard">
+      <small>Pemain Terbaik</small>
       <b>${db.mvp ? esc(db.mvp) : 'Belum ditentukan'}</b>
       <span>Ditentukan admin</span>
     </div>
@@ -1224,7 +1253,7 @@ function renderTunggu() {
         <div class="tim ${t.id === saya ? 'saya' : ''}">
           <div class="tim-no">${t.nomor || i + 1}</div>
           <div><strong>${esc(namaTim(t))}</strong>${t.id === saya ? ' <span class="badge">ANDA</span>' : ''}<br>
-          <small>${t.mode.replace('vs', ' VS ')}${t.nomor ? ' · Tim ' + t.nomor : ''}</small></div>
+          <small>${LABEL_MODE[t.mode] || t.mode}${t.nomor ? ' · Tim ' + t.nomor : ''}</small></div>
         </div>`).join('')
     : '<p class="msg">Belum ada tim yang terkonfirmasi.</p>';
 
@@ -1239,13 +1268,13 @@ function renderTunggu() {
   }).join('');
 }
 
-// ===== ADMIN =====
+// ===== ADMIN (terang & sederhana) =====
 function renderAdmin() {
   const w = $('adminWrap');
   if (!adminOk) {
     if ($('passAdmin')) return;
     w.innerHTML = `
-      <div class="panel" style="max-width:420px;margin:0 auto">
+      <div class="panel" style="max-width:380px;margin:20px auto">
         <h2 class="judul">Login <span>Admin</span></h2>
         <div class="field"><label for="passAdmin">Password</label><input type="password" id="passAdmin" placeholder="Masukkan password admin"></div>
         <button class="btn btn-block" id="btnLogin">Masuk</button>
@@ -1266,6 +1295,7 @@ function renderAdmin() {
 
   const total = maxTim();
   const adaPemenang = db.bracket.some(m => m.pemenang);
+
   const baris = db.tim.map((t, i) => {
     const belum = !aktif(t);
     const status = belum
@@ -1273,11 +1303,11 @@ function renderAdmin() {
       : (t.lunas ? '<span class="st selesai">Lunas</span>' : '<span class="st">Terdaftar</span>');
     const aksiBayar = belum
       ? `<button class="btn btn-small" data-aksi="konfirmasi" data-id="${t.id}">Konfirmasi</button>`
-      : `<button class="btn btn-small ${t.lunas ? '' : 'btn-ghost'}" data-aksi="lunas" data-id="${t.id}">${t.lunas ? 'Batal Lunas' : 'Tandai lunas'}</button>`;
+      : `<button class="btn btn-small btn-ghost" data-aksi="lunas" data-id="${t.id}">${t.lunas ? 'Batal Lunas' : 'Tandai lunas'}</button>`;
     return `
     <tr>
       <td>${t.nomor || i + 1}</td>
-      <td>${esc(namaTim(t))}<br><small style="color:var(--muted)">${t.mode.replace('vs', ' VS ')}</small></td>
+      <td>${esc(namaTim(t))}<br><small style="color:#5b6b86">${LABEL_MODE[t.mode] || t.mode}</small></td>
       <td>${rupiah(t.taruhan)}</td>
       <td>${esc(t.bayar)}</td>
       <td>${status}</td>
@@ -1290,7 +1320,7 @@ function renderAdmin() {
     const t = cariTim(id);
     const menang = m.pemenang === id;
     const kalah = !!m.pemenang && !menang;
-    const tag = menang ? '<span class="tag win">(win)</span>' : kalah ? '<span class="tag elim">(eliminasi)</span>' : '';
+    const tag = menang ? '<span class="tag win">win</span>' : kalah ? '<span class="tag elim">eliminasi</span>' : '';
     const tombol = menang
       ? `<button class="btn btn-small btn-ghost" data-aksi="win" data-id="${m.id}" data-team="">Batalkan</button>`
       : `<button class="btn btn-small" data-aksi="win" data-id="${m.id}" data-team="${id}">Set Win</button>`;
@@ -1304,7 +1334,7 @@ function renderAdmin() {
           <div class="match-admin">
             <div class="head"><span>${esc(m.tahap)} (${m.id})</span><span class="st ${st.kode}">${st.teks}</span></div>
             <div class="grid2">
-              <div class="field"><label for="waktu-${m.id}">Waktu main (kosong = "-")</label>
+              <div class="field"><label for="waktu-${m.id}">Waktu main</label>
                 <input type="datetime-local" id="waktu-${m.id}" value="${keLokal(m.waktu)}"></div>
               <div class="field"><label for="durasi-${m.id}">Durasi join (menit)</label>
                 <input type="number" min="1" id="durasi-${m.id}" value="${m.durasi_join || CONFIG.DURASI_JOIN_DEFAULT}"></div>
@@ -1314,12 +1344,10 @@ function renderAdmin() {
                 <input type="text" id="roompass-${m.id}" value="${esc(m.room_pass || '')}" placeholder="Isi password room"></div>
             </div>
             <button class="btn btn-small" data-aksi="simpanMatch" data-id="${m.id}">Simpan Jadwal & Room</button>
-            <div style="margin-top:16px">
-              <label style="color:var(--muted);font-size:.88rem">Hasil laga</label>
-              <div style="margin-top:6px">
-                ${barisTim(m, m.team_a) || '<div class="msg">Menunggu lawan</div>'}
-                ${barisTim(m, m.team_b) || ''}
-              </div>
+            <div style="margin-top:14px">
+              <div style="font-size:.84rem;color:#5b6b86;margin-bottom:6px">Hasil laga</div>
+              ${barisTim(m, m.team_a) || '<div class="msg">Menunggu lawan</div>'}
+              ${barisTim(m, m.team_b) || ''}
             </div>
           </div>`;
       }).join('')
@@ -1331,97 +1359,95 @@ function renderAdmin() {
 
   const modeHtml = Object.keys(JUMLAH).map(m => {
     const tutup = db.modeTutup.includes(m);
-    return `<button class="mt-btn" data-aksi="toggleMode" data-id="${m}">
+    return `<button data-aksi="toggleMode" data-id="${m}">
       <span>${LABEL_MODE[m]}</span>
-      <span class="${tutup ? 'st-close' : 'st-open'}">${tutup ? 'CLOSE' : 'OPEN'}</span>
+      <span class="${tutup ? 'close' : 'open'}">${tutup ? 'CLOSE' : 'OPEN'}</span>
     </button>`;
   }).join('');
 
+  const formPass = formPassTerbuka ? `
+    <div class="form-pass">
+      <div class="field"><label for="passLama">Password lama</label><input type="password" id="passLama" autocomplete="current-password"></div>
+      <div class="field"><label for="passBaru">Password baru (minimal 6 karakter)</label><input type="password" id="passBaru" autocomplete="new-password"></div>
+      <div class="field"><label for="passBaru2">Konfirmasi password baru</label><input type="password" id="passBaru2" autocomplete="new-password"></div>
+      <button class="btn btn-small" data-aksi="gantiPass">Simpan Password Baru</button>
+    </div>` : '';
+
   w.innerHTML = `
-    <div class="panel" style="margin-bottom:18px">
-      <div class="admin-bar"><span>Login sebagai <b>Admin</b></span><button class="btn btn-ghost btn-small" data-aksi="keluar">Keluar Admin</button></div>
-      <h2 class="judul">Status <span>Mode</span></h2>
-      <p class="msg" style="margin-bottom:12px">Tekan untuk membuka (OPEN) atau menutup (CLOSE) pendaftaran per mode. Mode yang CLOSE tidak bisa didaftari.</p>
-      <div class="mode-toggle">${modeHtml}</div>
+    <div class="admin-bar">
+      <span>Login sebagai <b>Admin</b></span>
+      <button class="btn btn-ghost btn-small" data-aksi="keluar">Keluar</button>
     </div>
 
-    <div class="panel" style="margin-bottom:18px">
-      <h2 class="judul">Format <span>Turnamen</span></h2>
-      <div class="row-inline">
+    <div class="panel">
+      <h2 class="judul">Status <span>Mode</span></h2>
+      <div class="mode-admin">${modeHtml}</div>
+    </div>
+
+    <div class="panel">
+      <h2 class="judul">Turnamen <span>& Jadwal</span></h2>
+      <div class="row-inline" style="margin-bottom:12px">
         <div class="field"><label for="inputFormat">Jumlah tim</label>
           <select id="inputFormat" ${db.bracket.length ? 'disabled' : ''}>
-            <option value="4" ${db.format === 4 ? 'selected' : ''}>4 Tim (Semifinal & Final)</option>
-            <option value="6" ${db.format === 6 ? 'selected' : ''}>6 Tim (Fase Grup, Semifinal, Final)</option>
-            <option value="8" ${db.format === 8 ? 'selected' : ''}>8 Tim (Perempat, Semifinal, Final)</option>
+            <option value="4" ${db.format === 4 ? 'selected' : ''}>4 Tim</option>
+            <option value="6" ${db.format === 6 ? 'selected' : ''}>6 Tim</option>
+            <option value="8" ${db.format === 8 ? 'selected' : ''}>8 Tim</option>
           </select></div>
-        <button class="btn" data-aksi="simpanFormat" ${db.bracket.length ? 'disabled' : ''}>Simpan Format</button>
+        <button class="btn btn-small" data-aksi="simpanFormat" ${db.bracket.length ? 'disabled' : ''}>Simpan Format</button>
       </div>
-      <p class="msg">Format hanya bisa diubah sebelum bracket dibuat. Jika bracket sudah ada, tekan Reset Semua Data dulu.</p>
+      <div class="row-inline">
+        <div class="field"><label for="inputMulai">Waktu mulai turnamen</label>
+          <input type="datetime-local" id="inputMulai" value="${keLokal(db.mulai)}"></div>
+        <button class="btn btn-small" data-aksi="simpanMulai">Simpan Jadwal</button>
+      </div>
+      <p class="msg">Format hanya bisa diubah sebelum bracket dibuat.</p>
     </div>
 
-    <div class="panel" style="margin-bottom:18px">
-      <h2 class="judul">Kode Verifikasi <span>Cash</span></h2>
-      <p class="msg">Berikan kode ini ke pemain yang membayar cash. Setiap kode hanya bisa dipakai satu kali.</p>
-      <div class="row-inline" style="margin-top:12px">
+    <div class="panel">
+      <h2 class="judul">Kode <span>Cash</span></h2>
+      <div class="row-inline">
         <div class="field"><label for="jumlahKode">Jumlah kode baru</label>
           <input type="number" id="jumlahKode" min="1" max="50" value="1"></div>
-        <button class="btn" data-aksi="buatKode">Buat Kode</button>
+        <button class="btn btn-small" data-aksi="buatKode">Buat Kode</button>
       </div>
       <div class="kode-wrap">${kodeHtml}</div>
       <div class="toolbar"><button class="btn btn-danger btn-small" data-aksi="hapusKode" ${db.kodeCash.length ? '' : 'disabled'}>Hapus Semua Kode</button></div>
     </div>
 
-    <div class="panel" style="margin-bottom:18px">
-      <h2 class="judul">Jadwal <span>Fast Tour</span></h2>
-      <div class="row-inline">
-        <div class="field"><label for="inputMulai">Waktu mulai turnamen</label>
-          <input type="datetime-local" id="inputMulai" value="${keLokal(db.mulai)}"></div>
-        <button class="btn" data-aksi="simpanMulai">Simpan Jadwal</button>
-      </div>
-      <p class="msg">Jadwal ini tampil sebagai hitung mundur di Beranda dan Ruang Tunggu.</p>
-    </div>
-
-    <div class="panel" style="margin-bottom:18px">
-      <h2 class="judul">Admin · <span>Daftar Tim (${db.tim.length}/${total})</span></h2>
+    <div class="panel">
+      <h2 class="judul">Daftar <span>Tim (${db.tim.length}/${total})</span></h2>
       <div class="table-wrap">
         <table>
           <thead><tr><th>No</th><th>Tim</th><th>Taruhan</th><th>Bayar</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody>${baris || '<tr><td colspan="6">Belum ada pendaftar.</td></tr>'}</tbody>
         </table>
       </div>
-      <p class="msg">Pendaftaran QRIS dengan status <b>Menunggu bayar</b> dikonfirmasi setelah uangnya Anda terima. Tombol Hapus hanya aktif sebelum bracket dibuat.</p>
     </div>
 
-    <div class="panel" style="margin-bottom:18px">
+    <div class="panel">
       <h2 class="judul">Pemain <span>Terbaik</span></h2>
       <div class="row-inline">
         <div class="field"><label for="inputMvp">Nama pemain terbaik</label>
           <input type="text" id="inputMvp" value="${esc(db.mvp)}" placeholder="Contoh: Poluss"></div>
-        <button class="btn" data-aksi="simpanMvp">Simpan</button>
+        <button class="btn btn-small" data-aksi="simpanMvp">Simpan</button>
       </div>
     </div>
 
-    <div class="panel" style="margin-bottom:18px">
+    <div class="panel">
       <h2 class="judul">Jadwal, Room & <span>Hasil Laga</span></h2>
-      <p class="msg" style="margin-bottom:14px">ID Room dan Password yang Anda simpan langsung tampil di Ruang Tunggu dan Bracket untuk semua pemain. Saat waktu main tiba, laga berubah menjadi OPEN ROOM selama durasi join. Tekan <b>Set Win</b> pada tim pemenang; tim lawan otomatis menjadi (eliminasi).</p>
+      <p class="msg" style="margin-bottom:12px">ID Room dan Password langsung tampil di Ruang Tunggu dan Bracket. Tekan <b>Set Win</b> pada pemenang laga.</p>
       ${editorLaga}
-    </div>
-
-    <div class="panel" style="margin-bottom:18px">
-      <h2 class="judul">Ganti <span>Password</span></h2>
-      <div class="field"><label for="passLama">Password lama</label><input type="password" id="passLama" autocomplete="current-password"></div>
-      <div class="field"><label for="passBaru">Password baru (minimal 6 karakter)</label><input type="password" id="passBaru" autocomplete="new-password"></div>
-      <div class="field"><label for="passBaru2">Ulangi password baru</label><input type="password" id="passBaru2" autocomplete="new-password"></div>
-      <button class="btn" data-aksi="gantiPass">Ganti Password</button>
     </div>
 
     <div class="panel">
       <h2 class="judul">Pengaturan</h2>
-      <div class="toolbar">
-        <button class="btn" data-aksi="acak" ${(!db.bracket.length || adaPemenang) ? 'disabled' : ''}>Acak Ulang Bracket</button>
-        <button class="btn btn-danger" data-aksi="reset">Reset Semua Data</button>
+      <div class="toolbar" style="margin-top:0">
+        <button class="btn btn-small" data-aksi="acak" ${(!db.bracket.length || adaPemenang) ? 'disabled' : ''}>Acak Ulang Bracket</button>
+        <button class="btn btn-ghost btn-small" data-aksi="togglePass">${formPassTerbuka ? 'Tutup Reset Password' : 'Reset Password'}</button>
+        <button class="btn btn-danger btn-small" data-aksi="reset">Reset Semua Data</button>
       </div>
       <p class="msg">Acak ulang hanya bisa jika belum ada pemenang.</p>
+      ${formPass}
     </div>`;
 }
 
@@ -1448,6 +1474,10 @@ $('adminWrap').addEventListener('click', async e => {
     sessionStorage.removeItem('ff_admin');
     toast('Anda sudah keluar dari admin');
     return render();
+  }
+  if (aksi === 'togglePass') {
+    formPassTerbuka = !formPassTerbuka;
+    return renderAdmin();
   }
   if (aksi === 'toggleMode') {
     const daftarTutup = db.modeTutup.includes(id)
@@ -1488,6 +1518,7 @@ $('adminWrap').addEventListener('click', async e => {
     if (baru1.length < 6) return toast('Password baru minimal 6 karakter', 'err');
     if (baru1 !== baru2) return toast('Konfirmasi password tidak sama', 'err');
     const hash = await hashPw(baru1);
+    formPassTerbuka = false;
     return jalankan(() => simpanPengaturan('pass_admin', hash), 'Password admin berhasil diganti');
   }
   if (aksi === 'simpanMulai') {
@@ -1511,7 +1542,7 @@ $('adminWrap').addEventListener('click', async e => {
   }
   if (aksi === 'win') {
     const teamId = b.dataset.team || null;
-    const pesan = teamId ? 'Hasil laga disimpan: tim pemenang (win), lawan (eliminasi)' : 'Hasil laga dibatalkan';
+    const pesan = teamId ? 'Hasil laga disimpan: pemenang (win), lawan (eliminasi)' : 'Hasil laga dibatalkan';
     return jalankan(() => setPemenang(id, teamId), pesan);
   }
   if (aksi === 'konfirmasi') {
@@ -1555,7 +1586,6 @@ async function mulai() {
   try {
     await muatData();
     sembunyikanError();
-    // Pulihkan status menunggu bayar jika pemain membuka ulang halaman
     const id = localStorage.getItem('ff_tim_saya');
     const t = id && cariTim(id);
     if (t && !aktif(t)) menungguBayar = t.id;
